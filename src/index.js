@@ -126,8 +126,17 @@ async function handle(request, env) {
         }),
       );
     }
-    const page = await env.ASSETS.fetch(new Request(new URL("/hi-page.html", request.url), request));
-    return page;
+    // Ask for the extensionless asset path. html_handling redirects `/hi-page.html`
+    // to `/hi-page`, and that redirect drops `?session=`.
+    const assetUrl = new URL("/hi-page", request.url);
+    const page = await env.ASSETS.fetch(new Request(assetUrl, request));
+    if (page.status >= 300 && page.status < 400) {
+      return new Response("Landing page unavailable", { status: 502 });
+    }
+    return new Response(request.method === "HEAD" ? null : page.body, {
+      status: page.status,
+      headers: page.headers,
+    });
   }
 
   if (request.method === "POST" && url.pathname === "/api/command") {

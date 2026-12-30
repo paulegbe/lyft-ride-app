@@ -71,9 +71,14 @@ try {
   assert(passengerHtml.includes("triviaScreen"), "passenger trivia screen");
   assert(passengerHtml.includes("triviaIntroScreen"), "passenger trivia intro screen");
   assert(passengerHtml.includes("Scan me"), "passenger QR screen says Scan me");
-  const hi = await fetch(`${base}/hi`);
+  const hi = await fetch(`${base}/hi?session=smokehi`, { redirect: "manual" });
   const hiHtml = await hi.text();
-  assert(hi.ok && hiHtml.includes("Book a shoot") && hiHtml.includes("Hire me"), "hi landing page");
+  assert(hi.status === 200, "GET /hi returns the landing page without a redirect");
+  assert(!hi.headers.get("location"), "GET /hi does not redirect away from the query string");
+  const hiSlash = await fetch(`${base}/hi/?session=smokehi`, { redirect: "manual" });
+  assert(hiSlash.status === 200, "GET /hi/ returns the landing page without a redirect");
+  assert(hiHtml.includes("Book a shoot") && hiHtml.includes("Hire me"), "hi landing page");
+  assert(hiHtml.includes('src="/js/hi.js"'), "hi page keeps the script that reads the session query");
   assert(hiHtml.includes("Portfolio") && hiHtml.includes("Résumé") && hiHtml.includes("/resume.pdf"), "hi page shows portfolio, GitHub, and résumé");
   assert(!hiHtml.toLowerCase().includes("credit repair"), "hi page has no credit repair");
   assert(passengerHtml.includes("apple-mobile-web-app-capable"), "passenger is marked as a home-screen app");

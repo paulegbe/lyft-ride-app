@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Stage · Tales ride</title>
+    <link rel="icon" href="https://cdn.prod.website-files.com/695bfa027c0ed258d3189d66/698605e3c6fa426ff737c2ee_favicon.png" />
+    <style>
+      html, body { margin: 0; height: 100%; background: #0a0a0a; color: #e5e3dc; font-family: sans-serif; }
+      .stage { height: 100%; display: grid; grid-template-columns: 390px 1fr; }
+      iframe { width: 100%; height: 100%; border: 0; background: #000; }
+      .phone { border-right: 1px solid rgba(229,227,220,.18); }
+      @media (max-width: 900px) {
+        .stage { grid-template-columns: 1fr; grid-template-rows: 46vh 54vh; }
+        .phone { border-right: 0; border-bottom: 1px solid rgba(229,227,220,.18); }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="stage">
+      <iframe class="phone" title="Driver" src="/driver"></iframe>
+      <iframe title="Passenger" src="/passenger"></iframe>
+    </div>
+  </body>
+</html>

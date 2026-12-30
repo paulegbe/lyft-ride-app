@@ -1,0 +1,2 @@
+# Copy to .dev.vars for local driver-key checks. Never commit .dev.vars.
+# DRIVER_KEY=choose-a-private-value

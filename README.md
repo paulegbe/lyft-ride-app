@@ -15,7 +15,7 @@ The first conversion goal is a QR scan. The ride flow lives in `ride-config.json
 
 ```bash
 npm install
-npm start
+npx wrangler dev
 ```
 
 Then open:
@@ -24,13 +24,15 @@ Then open:
 - Passenger: [http://127.0.0.1:8787/passenger](http://127.0.0.1:8787/passenger)
 - Both on one laptop: [http://127.0.0.1:8787/stage](http://127.0.0.1:8787/stage)
 
-On a phone and tablet, use the computer’s LAN address instead of `127.0.0.1`, for example `http://192.168.1.20:8787/driver`. Both devices need to reach that same server.
+On a phone and tablet, use the computer’s LAN address instead of `127.0.0.1`, for example `http://192.168.1.20:8787/driver`. Both devices need to reach that same Worker. `npx wrangler dev --ip 0.0.0.0` listens on the LAN.
+
+To try the driver key locally, copy `.dev.vars.example` to `.dev.vars` and set `DRIVER_KEY`. Do not commit `.dev.vars`.
 
 ```bash
 npm test
 ```
 
-Pull requests also run that smoke test in GitHub Actions. It starts the server, checks the live-site proxy, and walks a ride through start, pause, tour, QR, scan, and reset.
+Pull requests also run that smoke test in GitHub Actions. It starts `wrangler dev`, checks the live-site proxy, and walks a ride through start, pause, tour, QR, scan, and reset.
 
 ## How a ride runs
 
@@ -43,7 +45,7 @@ Pull requests also run that smoke test in GitHub Actions. It starts the server, 
 
 The tour advances on its own. Paul can still pause, jump ahead, or skip straight to the QR.
 
-## Why the live site is shown through this server
+## Why the live site is shown through this Worker
 
 akamapaul.com is a Webflow site. It responds with:
 
@@ -54,7 +56,7 @@ A normal browser will refuse to show `https://akamapaul.com` inside an iframe on
 
 What works in a plain browser:
 
-- This app’s server fetches the live page from akamapaul.com, because Paul owns that site.
+- This app’s Worker fetches the live page from akamapaul.com, because Paul owns that site.
 - It removes the frame-blocking headers and rewrites the site’s own links so they stay on the passenger screen.
 - The passenger iframe then shows that live page. Photos, type, and layout still come from the current site, including Webflow’s scripts and the CDN images.
 - The QR does not depend on the iframe. It opens the real akamapaul.com on the passenger’s phone.
@@ -68,22 +70,26 @@ Checkout, the contact form, and other Webflow posts are not the point of this ri
 
 ## Real-time link
 
-The driver phone and passenger tablet talk through one small Node server.
+The driver phone and passenger tablet talk through one Cloudflare Worker.
 
 - The tablet keeps an EventSource connection to `/api/events`.
 - The phone posts commands to `/api/command`.
-- The server owns the ride state and the auto-advance timer, then pushes the new state to every open screen.
+- A Durable Object named for this one car owns the ride state and the auto-advance alarm, then pushes the new state to every open screen.
 - If the event stream drops, each screen also re-reads `/api/state` every few seconds.
 
 That is enough for one car: one phone, one tablet, one ride at a time.
 
+The Worker also serves the driver, passenger, and stage pages as static assets, proxies `/live/…` from akamapaul.com, and sends `/r/…` scan links through the same Durable Object so the count stays consistent.
+
 ## Scan log
 
-Each QR points at this app, not straight at akamapaul.com, so a scan can be counted. The server records the time, the ride session, and then redirects to `https://akamapaul.com/`.
+Each QR points at this app, not straight at akamapaul.com, so a scan can be counted. The Durable Object records the time, the ride session, and then redirects to `https://akamapaul.com/`.
 
-Scans are appended to `data/scans.jsonl`. The driver screen shows scans for the current ride and for all rides. The same phone hitting the link again within 15 seconds is redirected but not counted twice.
+The driver screen shows scans for the current ride and for all rides. The same phone hitting the link again within 15 seconds is redirected but not counted twice.
 
-For a passenger phone on cellular data, the QR must use a public URL. Set `PUBLIC_BASE_URL` to that URL. A LAN address only works if the passenger’s phone can reach the car’s server.
+Scan rows stay in Durable Object storage. They are not written to the public repo.
+
+For a passenger phone on cellular data, the QR must use a public URL. Production sets `PUBLIC_BASE_URL` to `https://ride.akamapaul.com`. Local `wrangler dev` uses the address in the browser, so a laptop QR still works.
 
 ## Change the flow
 
@@ -94,21 +100,58 @@ Edit `ride-config.json`:
 - `openerMs` and `stepMs` — how long each beat stays up
 - `qr` and `idle` — the closing and waiting copy
 
-The next ride picks up the file. Restart is not required for a new ride, because the server reads the file when it builds the state.
+The Worker reads that file from the deployed bundle. After a change, run `npx wrangler deploy` so the next ride picks it up.
+
+## Deploy to Cloudflare Workers
+
+Paul chose Cloudflare as the host. The Worker name is `lyft-ride-app`, on the account that already holds the `akamapaul.com` zone. The free Workers plan is enough for one car.
+
+1. Log in with Wrangler on a machine that can deploy to that account:
+
+```bash
+npx wrangler login
+```
+
+2. Set the driver key as a Worker secret. Wrangler will prompt for the value. Do not put the key in git, `wrangler.jsonc`, or a chat log.
+
+```bash
+npx wrangler secret put DRIVER_KEY
+```
+
+3. Deploy. The first deploy also creates the SQLite Durable Object class from the `v1` migration in `wrangler.jsonc`. There is no separate D1 database to create.
+
+```bash
+npx wrangler deploy
+```
+
+4. Confirm the custom domain `ride.akamapaul.com` is attached. Wrangler creates the DNS record and certificate for that hostname on the existing zone.
+
+5. Open the driver phone at `https://ride.akamapaul.com/driver?key=YOUR_DRIVER_KEY`. The page stores the key in `sessionStorage` and sends it as the `x-driver-key` header on later commands. `/driver` without the key can watch the ride, but it cannot start, pause, skip, or reset. `/passenger` stays public so the tablet can follow along.
+
+`PUBLIC_BASE_URL` is already set to `https://ride.akamapaul.com` in `wrangler.jsonc`, so QR codes use the public hostname.
+
+Useful follow-up commands:
+
+```bash
+npx wrangler secret list
+npx wrangler deployments list
+```
+
+To rotate the driver key, run `npx wrangler secret put DRIVER_KEY` again, then reopen the driver page with the new `?key=` value.
 
 ## Deploy for a real tablet
 
 A workable car setup:
 
-1. Host this Node app on a small public server (a VPS, Render, Fly, or similar) so the passenger phone can open the QR from cellular data.
-2. Set `PUBLIC_BASE_URL` to that public `https` address.
-3. Set `DRIVER_KEY` to a private value, and open the driver page as `/driver?key=...`. Without that key, anyone who finds the URL could start or reset a ride.
+1. Host this Worker on Cloudflare so the passenger phone can open the QR from cellular data.
+2. Keep `PUBLIC_BASE_URL` at `https://ride.akamapaul.com`.
+3. Set `DRIVER_KEY` as a Worker secret, and open the driver page as `/driver?key=...`. Without that key, anyone who finds the URL could start or reset a ride.
 4. Put the tablet in a kiosk browser, locked to `/passenger`, landscape, screen always on. Fully Kiosk Browser on Android is a practical choice for a cheap tablet.
 5. Keep the phone on `/driver`.
 
-The tablet needs network for the live site. A phone hotspot is enough if the public server is reachable. If the car has no network, the live tour cannot load; the QR still needs a network on the passenger’s phone.
+The tablet needs network for the live site. A phone hotspot is enough if `ride.akamapaul.com` is reachable. If the car has no network, the live tour cannot load; the QR still needs a network on the passenger’s phone.
 
-A later setup can drop the display proxy: add a short custom-code snippet on the Webflow site that listens to this ride server, and have the kiosk open akamapaul.com itself. That keeps the tablet on the real domain for the whole tour. This prototype does not require that change to the live site.
+A later setup can drop the display proxy: add a short custom-code snippet on the Webflow site that listens to this ride Worker, and have the kiosk open akamapaul.com itself. That keeps the tablet on the real domain for the whole tour. This prototype does not require that change to the live site.
 
 ## What this prototype does not do
 

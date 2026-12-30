@@ -1,0 +1,51 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "lyft-ride-app",
+  "account_id": "15c75dc815c7b9263041a216436e5a10",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-30",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": {
+    "enabled": true,
+    "logs": { "enabled": true, "head_sampling_rate": 1 },
+    "traces": { "enabled": true, "head_sampling_rate": 0.01 }
+  },
+  "vars": {
+    "PUBLIC_BASE_URL": "https://ride.akamapaul.com"
+  },
+  "routes": [
+    {
+      "pattern": "ride.akamapaul.com",
+      "custom_domain": true
+    }
+  ],
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "none",
+    "run_worker_first": [
+      "/api/*",
+      "/live",
+      "/live/*",
+      "/r/*",
+      "/.wf_graphql",
+      "/.wf_graphql/*"
+    ]
+  },
+  "durable_objects": {
+    "bindings": [
+      {
+        "name": "RIDE_SESSION",
+        "class_name": "RideSession"
+      }
+    ]
+  },
+  "migrations": [
+    {
+      "tag": "v1",
+      "new_sqlite_classes": ["RideSession"]
+    }
+  ]
+}

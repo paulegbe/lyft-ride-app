@@ -1,5 +1,6 @@
 import { spawn } from "node:child_process";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -7,21 +8,21 @@ const root = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.join(root, "..");
 const port = 8791;
 const base = `http://127.0.0.1:${port}`;
-const scansPath = path.join(repo, "data", "scans.jsonl");
+const persist = fs.mkdtempSync(path.join(os.tmpdir(), "lyft-ride-smoke-"));
 
 function wait(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
 async function waitForServer() {
-  for (let i = 0; i < 40; i += 1) {
+  for (let i = 0; i < 80; i += 1) {
     try {
       const res = await fetch(`${base}/api/health`);
       if (res.ok) return;
     } catch {
       // still starting
     }
-    await wait(150);
+    await wait(250);
   }
   throw new Error("Server did not start");
 }
@@ -41,9 +42,10 @@ function assert(condition, message) {
   if (!condition) throw new Error(message);
 }
 
-const child = spawn(process.execPath, ["server.js"], {
+const wranglerBin = path.join(repo, "node_modules", ".bin", "wrangler");
+const child = spawn(wranglerBin, ["dev", "--local", "--ip", "127.0.0.1", "--port", String(port), "--persist-to", persist], {
   cwd: repo,
-  env: { ...process.env, PORT: String(port), HOST: "127.0.0.1" },
+  env: { ...process.env, WRANGLER_SEND_METRICS: "false" },
   stdio: ["ignore", "pipe", "pipe"],
 });
 
@@ -55,8 +57,6 @@ child.stderr.on("data", (chunk) => {
   output += chunk.toString();
 });
 
-const before = fs.existsSync(scansPath) ? fs.readFileSync(scansPath, "utf8") : "";
-
 try {
   await waitForServer();
 
@@ -66,6 +66,8 @@ try {
   assert((await driver.text()).includes("I have a passenger"), "driver button");
   const passenger = await fetch(`${base}/passenger`);
   assert((await passenger.text()).includes("liveFrame"), "passenger frame");
+  const stage = await fetch(`${base}/stage`);
+  assert((await stage.text()).includes("/driver"), "stage page");
 
   const origin = await fetch("https://akamapaul.com/about", { method: "HEAD" });
   assert(origin.headers.get("x-frame-options") === "SAMEORIGIN", "origin still blocks foreign frames");
@@ -79,10 +81,15 @@ try {
   assert(liveHtml.includes('href="/live/works/1"'), "proxy rewrites site links");
   assert(liveHtml.includes("Lagos"), "proxy keeps real about text");
 
-  let state = await command("start");
+  const events = await fetch(`${base}/api/events`);
+  assert(events.ok, "event stream opens");
+  assert((events.headers.get("content-type") || "").includes("text/event-stream"), "event stream type");
+  await events.body?.cancel();
+
+  let state = await command("reset");
+  state = await command("start");
   assert(state.phase === "opener", "start opens the sequence");
   assert(state.session?.id, "ride session created");
-  const sessionId = state.session.id;
 
   state = await command("pause");
   assert(state.paused === true, "pause holds the ride");
@@ -93,17 +100,39 @@ try {
   assert(state.phase === "tour", "advance enters the live tour");
   assert(state.step?.path === "/", "tour starts at home");
 
+  const tourSteps = state.steps || [];
+  for (let i = 1; i < tourSteps.length; i += 1) {
+    state = await command("advance");
+    assert(state.phase === "tour", `tour step ${i + 1} stays on the live site`);
+    assert(state.stepIndex === i, `tour advances to step ${i + 1}`);
+  }
+  state = await command("advance");
+  assert(state.phase === "qr", "last tour step opens the QR screen");
+
+  state = await command("reset");
+  state = await command("start");
+  assert(state.phase === "opener", "second ride starts on the opener");
+  const autoSession = state.session.id;
+  await wait((state.openerMs || 9000) + 1500);
+  state = await (await fetch(`${base}/api/state`)).json();
+  assert(state.phase === "tour", "opener auto-advances to the live tour");
+  assert(state.session?.id === autoSession, "auto-advance keeps the same ride");
+
   state = await command("qr");
   assert(state.phase === "qr", "skip reaches the QR screen");
 
-  const scan = await fetch(`${base}/r/${sessionId}`, { redirect: "manual" });
+  const scan = await fetch(`${base}/r/${autoSession}`, { redirect: "manual" });
   assert(scan.status === 302, "scan redirects");
   assert(scan.headers.get("location") === "https://akamapaul.com/", "scan opens the real site");
 
   state = await (await fetch(`${base}/api/state`)).json();
   assert(state.scansThisRide >= 1, "scan counted for this ride");
 
-  const qr = await fetch(`${base}/api/qr.svg?session=${sessionId}`);
+  const scans = await (await fetch(`${base}/api/scans`)).json();
+  assert(scans.total >= 1, "scan log stores the ride");
+  assert(scans.scans[0]?.sessionId === autoSession, "scan log keeps the session");
+
+  const qr = await fetch(`${base}/api/qr.svg?session=${autoSession}`);
   assert((await qr.text()).includes("<svg"), "qr svg");
 
   state = await command("reset");
@@ -116,6 +145,5 @@ try {
   process.exitCode = 1;
 } finally {
   child.kill("SIGTERM");
-  if (before) fs.writeFileSync(scansPath, before);
-  else if (fs.existsSync(scansPath)) fs.unlinkSync(scansPath);
+  fs.rmSync(persist, { recursive: true, force: true });
 }

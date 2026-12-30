@@ -3,3 +3,10 @@ data/*.json
 data/*.jsonl
 .DS_Store
 *.log
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+.env
+.env.*
+.wrangler/
+

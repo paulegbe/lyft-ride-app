@@ -83,7 +83,10 @@
     "questionMs": 8000,
     "answerMs": 4000,
     "qrMs": 15000,
+    "introMs": 5000,
+    "introRepeatMs": 2200,
     "kicker": "Quick trivia while we ride",
+    "challenge": "Can you get 3 out of 5?",
     "line": "Guess out loud if you like. The answer comes up in a moment."
   },
   "qr": {

@@ -3,11 +3,18 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0a0a0a" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Tales Ride" />
     <title>Passenger · Tales ride</title>
-    <link rel="icon" href="https://cdn.prod.website-files.com/695bfa027c0ed258d3189d66/698605e3c6fa426ff737c2ee_favicon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="icon" href="/icons/icon-192.png" />
     <link rel="stylesheet" href="/css/app.css" />
   </head>
-  <body>
+  <body class="passenger-app">
     <main class="passenger">
       <section class="screen idle on" id="idleScreen">
         <div class="photo" aria-hidden="true"></div>
@@ -15,6 +22,7 @@
           <p class="kicker" id="idleKicker">Paul Egbe · Tales of a Village</p>
           <h1 id="idleLine">A quiet seat.</h1>
           <p class="sub" id="idleSub">If you want a story, it starts in a moment.</p>
+          <button class="fullscreen-hint" id="fullscreenHint" type="button" hidden>Tap to go full screen</button>
         </div>
       </section>
 
@@ -41,6 +49,13 @@
         <div class="tour-caption">
           <strong id="tourCaption">akamapaul.com</strong>
           <span class="muted" id="tourPath">akamapaul.com</span>
+        </div>
+      </section>
+
+      <section class="screen trivia-intro" id="triviaIntroScreen">
+        <div class="copy">
+          <p class="kicker"><span id="triviaIntroKicker">Quick trivia while we ride</span> <span class="paused-flag">· paused</span></p>
+          <h1 id="triviaIntroChallenge">Can you get 3 out of 5?</h1>
         </div>
       </section>
 

@@ -69,6 +69,14 @@ try {
   const passengerHtml = await passenger.text();
   assert(passengerHtml.includes("liveFrame"), "passenger frame");
   assert(passengerHtml.includes("triviaScreen"), "passenger trivia screen");
+  assert(passengerHtml.includes("triviaIntroScreen"), "passenger trivia intro screen");
+  assert(passengerHtml.includes("apple-mobile-web-app-capable"), "passenger is marked as a home-screen app");
+  const manifest = await fetch(`${base}/manifest.webmanifest`);
+  const manifestJson = await manifest.json();
+  assert(manifest.ok && manifestJson.display === "fullscreen", "passenger manifest asks for fullscreen");
+  assert(manifestJson.start_url === "/passenger", "passenger manifest starts on the tablet page");
+  const icon = await fetch(`${base}/icons/icon-192.png`);
+  assert(icon.ok, "passenger icon is served");
   const stage = await fetch(`${base}/stage`);
   assert((await stage.text()).includes("/driver"), "stage page");
 
@@ -131,7 +139,15 @@ try {
   assert(state.phase === "qr", "last tour step opens the QR screen");
   assert(state.qrResumeTrivia === true, "the first QR continues into trivia");
   state = await command("advance");
-  assert(state.phase === "trivia", "QR advances into looping trivia");
+  assert(state.phase === "trivia-intro", "QR advances into the trivia intro");
+  assert(state.triviaIntro?.kicker === "Quick trivia while we ride", "trivia intro keeps the ride line");
+  assert(state.triviaIntro?.challenge, "trivia intro shows the challenge line");
+  assert(state.triviaIntro?.brief === false, "the first trivia intro is the full version");
+  state = await command("pause");
+  assert(state.paused === true && state.phase === "trivia-intro", "pause holds the trivia intro");
+  state = await command("resume");
+  state = await command("advance");
+  assert(state.phase === "trivia", "trivia intro advances into the first question");
   assert(state.trivia?.number === 1, "trivia starts at question 1");
   assert(state.trivia?.beat === "question", "trivia starts on the question");
   assert(state.trivia?.question, "trivia shows a question");
@@ -156,6 +172,8 @@ try {
 
   state = await command("advance");
   assert(state.phase === "qr" && state.qrResumeTrivia === true, "every fifth trivia question returns to the QR screen");
+  state = await command("advance");
+  assert(state.phase === "trivia-intro" && state.triviaIntro?.brief === true, "a repeat QR returns through a brief trivia intro");
   state = await command("advance");
   assert(state.phase === "trivia" && state.trivia.number === 6, "trivia keeps looping after the repeat QR");
 
@@ -194,6 +212,8 @@ try {
   for (let i = 0; i < lastStep; i += 1) state = await command("advance");
   state = await command("advance");
   assert(state.phase === "qr", "a later ride reaches the QR after the tour");
+  state = await command("advance");
+  assert(state.phase === "trivia-intro", "a later ride shows the trivia intro");
   state = await command("advance");
   assert(state.phase === "trivia", "a later ride can enter trivia");
   await wait((state.trivia?.questionMs || 8000) + 1200);

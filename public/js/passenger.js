@@ -4,9 +4,11 @@ const screens = {
   idle: document.getElementById("idleScreen"),
   opener: document.getElementById("openerScreen"),
   tour: document.getElementById("tourScreen"),
+  triviaIntro: document.getElementById("triviaIntroScreen"),
   trivia: document.getElementById("triviaScreen"),
   qr: document.getElementById("qrScreen"),
 };
+const fullscreenHint = document.getElementById("fullscreenHint");
 const frame = document.getElementById("liveFrame");
 const tourLoading = document.getElementById("tourLoading");
 const progress = document.getElementById("progress");
@@ -257,10 +259,26 @@ function render(state) {
   }
 
   show(
-    state.phase === "idle" || state.phase === "opener" || state.phase === "tour" || state.phase === "trivia" || state.phase === "qr"
-      ? state.phase
+    state.phase === "idle" ||
+      state.phase === "opener" ||
+      state.phase === "tour" ||
+      state.phase === "trivia-intro" ||
+      state.phase === "trivia" ||
+      state.phase === "qr"
+      ? state.phase === "trivia-intro"
+        ? "triviaIntro"
+        : state.phase
       : "idle",
   );
+
+  if (state.phase === "trivia-intro") {
+    const intro = state.triviaIntro || {};
+    document.getElementById("triviaIntroKicker").textContent = intro.kicker || "Quick trivia while we ride";
+    const challenge = document.getElementById("triviaIntroChallenge");
+    challenge.hidden = Boolean(intro.brief) || !intro.challenge;
+    challenge.textContent = intro.challenge || "";
+    document.getElementById("triviaIntroScreen").classList.toggle("brief", Boolean(intro.brief));
+  }
 
   if (state.phase === "opener") {
     renderOpener(state);
@@ -347,4 +365,72 @@ frame.addEventListener("load", () => {
   }
 });
 
-connectState(render);
+function isStandalone() {
+  return (
+    window.matchMedia("(display-mode: fullscreen)").matches ||
+    window.matchMedia("(display-mode: standalone)").matches ||
+    window.navigator.standalone === true
+  );
+}
+
+function fullscreenElement() {
+  return document.fullscreenElement || document.webkitFullscreenElement || null;
+}
+
+function fullscreenSupported() {
+  const root = document.documentElement;
+  return Boolean(root.requestFullscreen || root.webkitRequestFullscreen);
+}
+
+function updateFullscreenHint() {
+  if (!fullscreenHint) return;
+  const idle = !currentState || currentState.phase === "idle";
+  const showHint = idle && fullscreenSupported() && !isStandalone() && !fullscreenElement();
+  fullscreenHint.hidden = !showHint;
+}
+
+async function requestRideFullscreen() {
+  if (isStandalone() || fullscreenElement() || !fullscreenSupported()) return;
+  const root = document.documentElement;
+  try {
+    if (root.requestFullscreen) await root.requestFullscreen();
+    else if (root.webkitRequestFullscreen) root.webkitRequestFullscreen();
+  } catch {
+    // Fullscreen needs a tap on this tablet. The ride still runs without it.
+  }
+  updateFullscreenHint();
+}
+
+let wakeLock = null;
+async function keepScreenAwake() {
+  if (!navigator.wakeLock?.request) return;
+  try {
+    wakeLock = await navigator.wakeLock.request("screen");
+  } catch {
+    wakeLock = null;
+  }
+}
+
+fullscreenHint?.addEventListener("click", (event) => {
+  event.stopPropagation();
+  requestRideFullscreen();
+});
+
+document.addEventListener("pointerdown", () => {
+  if (!fullscreenElement() && !isStandalone()) requestRideFullscreen();
+  if (!wakeLock) keepScreenAwake();
+});
+
+document.addEventListener("fullscreenchange", updateFullscreenHint);
+document.addEventListener("webkitfullscreenchange", updateFullscreenHint);
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") keepScreenAwake();
+});
+document.addEventListener("contextmenu", (event) => event.preventDefault());
+
+keepScreenAwake();
+updateFullscreenHint();
+connectState((state) => {
+  render(state);
+  updateFullscreenHint();
+});

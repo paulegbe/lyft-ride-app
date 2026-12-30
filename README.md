@@ -41,7 +41,7 @@ Pull requests also run that smoke test in GitHub Actions. It starts `wrangler de
 3. The tablet shows a short opener built from lines already on the site, including “Akama, can I tell you about yourself?”
 4. The tablet walks the live site: home, the introspect story, selected work, Effy Kawira, Ruth and Boaz, Àdìrẹ, About, the Tales of a Village shop, and the American Dream drop. Each stop starts at the top, pauses, scrolls smoothly to the bottom, pauses again, and only then moves on.
 5. After the tour, the tablet shows the QR code. Scanning it logs the ride and sends the passenger’s phone to akamapaul.com.
-6. Trivia then keeps looping for the rest of the ride: a question, a countdown, the answer, then the next question. After every 5 questions the same scan-tracked QR comes back, then trivia continues.
+6. Before the first question, the tablet shows “Quick trivia while we ride” and a short challenge. Trivia then keeps looping: a question, a countdown, the answer, then the next question. After every 5 questions the same scan-tracked QR comes back, a brief trivia intro returns, and trivia continues.
 7. **Ride ended** returns the tablet to idle.
 
 The tour advances after each page finishes scrolling. A maximum stop time still moves the ride along if a page never reports that it reached the bottom. With the current scroll settings, a typical tour is about 7 minutes. Paul can still pause, jump ahead, or skip to the QR. Pause also holds the scroll, the trivia countdown, and a QR that is about to return to trivia. During trivia, Next skips to the next question, or to the QR when that question finishes a set of 5.
@@ -104,7 +104,8 @@ Edit `ride-config.json`:
 - `scrollSettleMs` — how long the tablet waits for lazy images to finish changing the page height
 - `stepMaxMs` — the longest a tour stop may last if the tablet never reports that scrolling finished
 - `stepMs` — kept for older notes; tour stops no longer advance on this fixed timer
-- `trivia.enabled`, `trivia.qrEvery`, `trivia.questionMs`, `trivia.answerMs`, and `trivia.qrMs` — whether trivia runs, how many questions pass before the QR returns, and how long each question, answer, and QR stay up
+- `trivia.enabled`, `trivia.qrEvery`, `trivia.questionMs`, `trivia.answerMs`, `trivia.qrMs`, `trivia.introMs`, and `trivia.introRepeatMs` — whether trivia runs, how many questions pass before the QR returns, and how long each question, answer, QR, and intro stay up
+- `trivia.kicker` and `trivia.challenge` — the trivia intro lines, including “Quick trivia while we ride”
 - `qr` and `idle` — the QR and waiting copy
 
 Trivia questions live in `data/trivia.json`, with credit to Wisdom Time’s quiz video. Questions 30, 63, and 70 are left out. When a question has `options` and `answerIndex`, the tablet shows A–D and highlights the correct option.
@@ -149,6 +150,17 @@ npx wrangler deployments list
 ```
 
 To rotate the driver key, put the new `DRIVER_KEY_SHA256` (or `DRIVER_KEY`) secret again, then reopen the driver page with the new `?key=` value.
+
+## Tablet setup
+
+The passenger tablet should open `/passenger` with no browser address bar once a ride starts. A driver phone cannot force fullscreen on the tablet, because browsers only allow that from a tap on the tablet itself.
+
+1. **iPad Safari.** Open `https://ride.akamapaul.com/passenger`, tap Share, then **Add to Home Screen**. Launch Tales Ride from that icon. It opens full screen, with no Safari bar.
+2. **Android Chrome.** Open the same passenger page, open the menu, then **Install app** or **Add to Home screen**. Launch it from the home screen.
+3. **Plain browser.** On the idle screen, tap **Tap to go full screen**. If the browser leaves fullscreen, the next tap asks again. The ride still runs if fullscreen is unavailable.
+4. **Optional kiosk browser.** Fully Kiosk Browser on Android can lock the tablet to `/passenger`, landscape, with the screen kept on.
+
+Keep the tablet in landscape. The home-screen app uses the black Tales Ride icon.
 
 ## Deploy for a real tablet
 

@@ -30,6 +30,15 @@ function describe(state) {
       detail: `Tour ${n} of ${state.stepCount} · akamapaul.com${step?.path || "/"}`,
     };
   }
+  if (state.phase === "trivia-intro") {
+    const intro = state.triviaIntro || {};
+    return {
+      title: state.paused ? "Trivia intro · paused" : "Trivia intro",
+      detail: intro.brief
+        ? "The passenger is seeing a short trivia return."
+        : intro.challenge || "Quick trivia while we ride",
+    };
+  }
   if (state.phase === "trivia") {
     const trivia = state.trivia || {};
     const n = trivia.number || 1;

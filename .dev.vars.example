@@ -1,0 +1,4 @@
+# Copy to .dev.vars for local driver-key checks. Never commit .dev.vars.
+# Prefer the hash secret in production. Locally, either value works.
+# DRIVER_KEY=choose-a-private-value
+# DRIVER_KEY_SHA256=lowercase-hex-sha256-of-the-utf-8-key

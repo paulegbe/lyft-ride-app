@@ -1,5 +1,14 @@
 node_modules/
 data/*.json
 data/*.jsonl
+!data/trivia.json
 .DS_Store
 *.log
+.dev.vars
+.dev.vars.*
+!.dev.vars.example
+.env
+.env.*
+.wrangler/
+public/resume.pdf
+

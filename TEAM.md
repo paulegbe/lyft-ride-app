@@ -28,11 +28,12 @@ Works from the Figma file. Does not change HTML structure, client scripts, or se
 Owns the server, ride state, and hosting.
 
 Owns:
-- `server.js`
+- `src/`
+- `wrangler.jsonc`
 - `data/`
 - real-time sync over Server-Sent Events
 - QR scan logging
-- hosting and deploy notes that belong with the server
+- hosting and deploy notes that belong with the Worker
 
 Does not change page markup, client scripts, or CSS.
 
@@ -66,4 +67,4 @@ Owns no files. Does not push commits. Looks for broken ride flow, leaked secrets
 4. The reviewer checks the pull request for bugs, security, and file ownership.
 5. The lead merges only after the tester and the reviewer have both passed it.
 
-Do not commit secrets, tokens, driver keys, or real scan logs. `data/scans.jsonl` stays local.
+Do not commit secrets, tokens, driver keys, or real scan logs. `.dev.vars` stays local. Scan rows stay in Durable Object storage, not in git.

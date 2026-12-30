@@ -2,6 +2,11 @@
   "siteOrigin": "https://akamapaul.com",
   "openerMs": 9000,
   "stepMs": 14000,
+  "stepMaxMs": 180000,
+  "scrollTopPauseMs": 2000,
+  "scrollBottomPauseMs": 2200,
+  "scrollPxPerSec": 72,
+  "scrollSettleMs": 900,
   "opener": [
     {
       "kicker": "Tales of a Village",
@@ -72,10 +77,43 @@
       "caption": "Samples ready to ship. Made to order."
     }
   ],
+  "trivia": {
+    "enabled": true,
+    "qrEvery": 5,
+    "questionMs": 8000,
+    "answerMs": 4000,
+    "qrMs": 15000,
+    "introMs": 5000,
+    "introRepeatMs": 2200,
+    "kicker": "Quick trivia while we ride",
+    "challenge": "Can you get 3 out of 5?",
+    "line": "Guess out loud if you like. The answer comes up in a moment."
+  },
   "qr": {
     "kicker": "Take it with you",
     "line": "Scan to open akamapaul.com on your phone.",
     "sub": "The stories, the portraits, and the shop stay with you after the ride."
+  },
+  "pitch": {
+    "rotateMs": 8000,
+    "footer": "Ask Akama about any of these.",
+    "lines": [
+      "Birthday coming up? Let's talk about your photo shoot.",
+      "Got an idea you want to create? Ask me about my rates.",
+      "Like the website you just saw? I can build yours.",
+      "Is your company hiring? I'm a CS grad open to Junior Software Engineer and AI Developer roles."
+    ]
+  },
+  "links": {
+    "hire": "https://uxfol.io/paulegbe",
+    "github": "https://github.com/paulegbe",
+    "book": "https://akamapaul.com/contact/1",
+    "website": "mailto:contact@akamapaul.com?subject=Website",
+    "resume": "/resume.pdf"
+  },
+  "hi": {
+    "name": "Akama Paul",
+    "intro": "Photographer, filmmaker, and builder. Scan, then pick what you want to talk about."
   },
   "idle": {
     "kicker": "Paul Egbe · Tales of a Village",

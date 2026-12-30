@@ -3,11 +3,18 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#0a0a0a" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Tales Ride" />
     <title>Passenger · Tales ride</title>
-    <link rel="icon" href="https://cdn.prod.website-files.com/695bfa027c0ed258d3189d66/698605e3c6fa426ff737c2ee_favicon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <link rel="icon" href="/icons/icon-192.png" />
     <link rel="stylesheet" href="/css/app.css" />
   </head>
-  <body>
+  <body class="passenger-app">
     <main class="passenger">
       <section class="screen idle on" id="idleScreen">
         <div class="photo" aria-hidden="true"></div>
@@ -15,6 +22,7 @@
           <p class="kicker" id="idleKicker">Paul Egbe · Tales of a Village</p>
           <h1 id="idleLine">A quiet seat.</h1>
           <p class="sub" id="idleSub">If you want a story, it starts in a moment.</p>
+          <button class="fullscreen-hint" id="fullscreenHint" type="button" hidden>Tap to go full screen</button>
         </div>
       </section>
 
@@ -44,16 +52,35 @@
         </div>
       </section>
 
-      <section class="screen qr" id="qrScreen">
-        <div>
-          <p class="kicker" id="qrKicker">Take it with you</p>
-          <h1 id="qrLine">Scan to open akamapaul.com on your phone.</h1>
-          <p class="sub" id="qrSub">The stories, the portraits, and the shop stay with you after the ride.</p>
-          <p class="scan-thanks" id="scanThanks">Got it. The site is opening on your phone.</p>
+      <section class="screen trivia-intro" id="triviaIntroScreen">
+        <div class="copy">
+          <p class="kicker"><span id="triviaIntroKicker">Quick trivia while we ride</span> <span class="paused-flag">· paused</span></p>
+          <h1 id="triviaIntroChallenge">Can you get 3 out of 5?</h1>
         </div>
+      </section>
+
+      <section class="screen trivia" id="triviaScreen">
+        <div class="copy">
+          <p class="kicker"><span id="triviaKicker">Quick trivia while we ride</span> <span class="paused-flag">· paused</span></p>
+          <p class="trivia-count" id="triviaCount">Question 1</p>
+          <h1 id="triviaQuestion">Which country is the largest in the world?</h1>
+          <ol class="trivia-options" id="triviaOptions" hidden></ol>
+          <p class="trivia-line" id="triviaLine">Guess out loud if you like. The answer comes up in a moment.</p>
+          <p class="trivia-timer" id="triviaTimer">8</p>
+          <p class="trivia-answer" id="triviaAnswer" hidden></p>
+        </div>
+      </section>
+
+      <section class="screen qr" id="qrScreen">
         <div class="qr-card">
-          <img id="qrImage" alt="QR code that opens akamapaul.com" />
-          <p>akamapaul.com</p>
+          <img id="qrImage" alt="QR code that opens Akama’s page" />
+          <p>Scan me</p>
+        </div>
+        <div class="qr-pitch">
+          <p class="kicker" id="qrKicker">Take it with you</p>
+          <h1 id="pitchLine">Birthday coming up? Let's talk about your photo shoot.</h1>
+          <p class="pitch-footer" id="pitchFooter">Ask Akama about any of these.</p>
+          <p class="scan-thanks" id="scanThanks">Got it. The page is opening on your phone.</p>
         </div>
       </section>
     </main>

@@ -30,9 +30,31 @@ function describe(state) {
       detail: `Tour ${n} of ${state.stepCount} · akamapaul.com${step?.path || "/"}`,
     };
   }
+  if (state.phase === "trivia-intro") {
+    const intro = state.triviaIntro || {};
+    return {
+      title: state.paused ? "Trivia intro · paused" : "Trivia intro",
+      detail: intro.brief
+        ? "The passenger is seeing a short trivia return."
+        : intro.challenge || "Quick trivia while we ride",
+    };
+  }
+  if (state.phase === "trivia") {
+    const trivia = state.trivia || {};
+    const n = trivia.number || 1;
+    const beat = trivia.beat === "answer" ? "answer" : "question";
+    const until = trivia.untilQr || 0;
+    const qrHint = until <= 1 ? "QR after this question" : `QR in ${until} questions`;
+    return {
+      title: state.paused ? "Trivia · paused" : "Trivia",
+      detail: `Question ${n} · ${beat} · ${qrHint}${trivia.question ? ` · ${trivia.question}` : ""}`,
+    };
+  }
   return {
-    title: "QR",
-    detail: "The passenger screen is showing the scan code.",
+    title: state.paused ? "QR · paused" : "QR",
+    detail: state.qrResumeTrivia
+      ? "The passenger screen is showing the scan code. Trivia continues after this."
+      : "The passenger screen is showing the scan code.",
   };
 }
 
@@ -47,8 +69,8 @@ function render(state) {
   startBtn.hidden = !idle;
   startBtn.disabled = !idle;
   startBtn.textContent = "I have a passenger";
-  nextBtn.disabled = idle || state.phase === "qr";
-  pauseBtn.disabled = idle || state.phase === "qr";
+  nextBtn.disabled = idle || (state.phase === "qr" && !state.qrResumeTrivia);
+  pauseBtn.disabled = idle || (state.phase === "qr" && !state.qrResumeTrivia);
   pauseBtn.innerHTML = state.paused
     ? "Resume <small>Continue the sequence</small>"
     : "Pause <small>Hold the current screen</small>";

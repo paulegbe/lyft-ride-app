@@ -21,6 +21,8 @@ let lastSession = "";
 let lastScans = 0;
 let openerTimer = null;
 let triviaTimer = null;
+let pitchTimer = null;
+let pitchIndex = 0;
 let currentState = null;
 let stateReceivedAt = Date.now();
 let tourKey = "";
@@ -254,8 +256,9 @@ function render(state) {
   }
   if (state.qr) {
     document.getElementById("qrKicker").textContent = state.qr.kicker || "";
-    document.getElementById("qrLine").textContent = state.qr.line || "";
-    document.getElementById("qrSub").textContent = state.qr.sub || "";
+  }
+  if (state.pitch?.footer) {
+    document.getElementById("pitchFooter").textContent = state.pitch.footer;
   }
 
   show(
@@ -336,11 +339,32 @@ function render(state) {
     if (lastSession !== sessionId || lastPhase !== "qr") {
       qrImage.src = `/api/qr.svg?session=${encodeURIComponent(sessionId)}&t=${Date.now()}`;
       lastSession = sessionId;
+      pitchIndex = 0;
+    }
+    const lines = state.pitch?.lines || [];
+    const line = document.getElementById("pitchLine");
+    if (lines.length) line.textContent = lines[pitchIndex % lines.length];
+    if (!pitchTimer && lines.length > 1) {
+      pitchTimer = setInterval(() => {
+        if (currentState?.phase !== "qr" || currentState.paused) return;
+        const nextLines = currentState.pitch?.lines || [];
+        if (nextLines.length < 2) return;
+        pitchIndex = (pitchIndex + 1) % nextLines.length;
+        line.classList.add("fading");
+        setTimeout(() => {
+          line.textContent = nextLines[pitchIndex];
+          line.classList.remove("fading");
+        }, 280);
+      }, Math.max(3000, currentState?.pitch?.rotateMs || state.pitch?.rotateMs || 8000));
     }
     const scans = state.scansThisRide || 0;
     scanThanks.classList.toggle("on", scans > lastScans && scans > 0);
     lastScans = scans;
   } else {
+    if (pitchTimer) {
+      clearInterval(pitchTimer);
+      pitchTimer = null;
+    }
     lastScans = state.scansThisRide || 0;
     scanThanks.classList.remove("on");
   }

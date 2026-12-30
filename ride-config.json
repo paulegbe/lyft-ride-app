@@ -94,6 +94,27 @@
     "line": "Scan to open akamapaul.com on your phone.",
     "sub": "The stories, the portraits, and the shop stay with you after the ride."
   },
+  "pitch": {
+    "rotateMs": 8000,
+    "footer": "Ask Akama about any of these.",
+    "lines": [
+      "Birthday coming up? Let's talk about your photo shoot.",
+      "Got an idea you want to create? Ask me about my rates.",
+      "Like the website you just saw? I can build yours.",
+      "Is your company hiring? I'm a CS grad open to Junior Software Engineer and AI Developer roles."
+    ]
+  },
+  "links": {
+    "hire": "https://uxfol.io/paulegbe",
+    "github": "https://github.com/paulegbe",
+    "book": "https://akamapaul.com/contact/1",
+    "website": "mailto:contact@akamapaul.com?subject=Website",
+    "resume": ""
+  },
+  "hi": {
+    "name": "Akama Paul",
+    "intro": "Photographer, filmmaker, and builder. Scan, then pick what you want to talk about."
+  },
   "idle": {
     "kicker": "Paul Egbe · Tales of a Village",
     "line": "A quiet seat.",

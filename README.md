@@ -40,7 +40,7 @@ Pull requests also run that smoke test in GitHub Actions. It starts `wrangler de
 2. Paul taps **I have a passenger**. A ride session starts.
 3. The tablet shows a short opener built from lines already on the site, including “Akama, can I tell you about yourself?”
 4. The tablet walks the live site: home, the introspect story, selected work, Effy Kawira, Ruth and Boaz, Àdìrẹ, About, the Tales of a Village shop, and the American Dream drop. Each stop starts at the top, pauses, scrolls smoothly to the bottom, pauses again, and only then moves on.
-5. After the tour, the tablet shows the QR code. Scanning it logs the ride and sends the passenger’s phone to akamapaul.com.
+5. After the tour, the tablet shows a split QR screen: the code on the left, and rotating lines on the right. Scanning it logs the ride and opens `/hi` on the passenger’s phone.
 6. Before the first question, the tablet shows “Quick trivia while we ride” and a short challenge. Trivia then keeps looping: a question, a countdown, the answer, then the next question. After every 5 questions the same scan-tracked QR comes back, a brief trivia intro returns, and trivia continues.
 7. **Ride ended** returns the tablet to idle.
 
@@ -84,7 +84,9 @@ The Worker also serves the driver, passenger, and stage pages as static assets, 
 
 ## Scan log
 
-Each QR points at this app, not straight at akamapaul.com, so a scan can be counted. The Durable Object records the time, the ride session, and then redirects to `https://akamapaul.com/`.
+Each QR points at `${PUBLIC_BASE_URL}/hi?session=…`, so a scan can be counted. The Durable Object records the time and the ride session when `/hi` opens. Older `/r/…` links still log the scan and then send the phone to `/hi`.
+
+`/hi` is the phone page: Book a shoot, Hire me, GitHub, and Build my website. Page views and button taps are logged in the Durable Object. `/api/scans` returns those counts to the driver.
 
 The driver screen shows scans for the current ride and for all rides. The same phone hitting the link again within 15 seconds is redirected but not counted twice.
 
@@ -106,7 +108,9 @@ Edit `ride-config.json`:
 - `stepMs` — kept for older notes; tour stops no longer advance on this fixed timer
 - `trivia.enabled`, `trivia.qrEvery`, `trivia.questionMs`, `trivia.answerMs`, `trivia.qrMs`, `trivia.introMs`, and `trivia.introRepeatMs` — whether trivia runs, how many questions pass before the QR returns, and how long each question, answer, QR, and intro stay up
 - `trivia.kicker` and `trivia.challenge` — the trivia intro lines, including “Quick trivia while we ride”
-- `qr` and `idle` — the QR and waiting copy
+- `pitch.lines`, `pitch.rotateMs`, and `pitch.footer` — the rotating QR-screen lines, how long each line stays up, and the footer under them
+- `links.hire`, `links.github`, `links.book`, `links.website`, and `links.resume` — the `/hi` destinations. Résumé stays hidden while `links.resume` is empty
+- `qr` and `idle` — the QR kicker and waiting copy
 
 Trivia questions live in `data/trivia.json`, with credit to Wisdom Time’s quiz video. Questions 30, 63, and 70 are left out. When a question has `options` and `answerIndex`, the tablet shows A–D and highlights the correct option.
 

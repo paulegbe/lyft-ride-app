@@ -78,6 +78,17 @@ export class RideSession extends DurableObject {
           current_ride INTEGER NOT NULL
         )
       `);
+      this.ctx.storage.sql.exec(`
+        CREATE TABLE IF NOT EXISTS hi_events (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          ts TEXT NOT NULL,
+          session_id TEXT NOT NULL,
+          kind TEXT NOT NULL,
+          ip TEXT NOT NULL,
+          user_agent TEXT NOT NULL,
+          current_ride INTEGER NOT NULL
+        )
+      `);
       const stored = await this.ctx.storage.get("ride");
       if (stored) this.state = stored;
     });
@@ -152,6 +163,9 @@ export class RideSession extends DurableObject {
       triviaIntro: this.publicTriviaIntro(),
       qrResumeTrivia: Boolean(this.state.qrResumeTrivia),
       qr: config.qr,
+      pitch: config.pitch,
+      links: config.links,
+      hi: config.hi,
       idle: config.idle,
       siteOrigin: siteOrigin(config),
       session: this.state.session,
@@ -531,9 +545,38 @@ export class RideSession extends DurableObject {
     return entry;
   }
 
+  async logHiEvent({ sessionId, kind, ip, userAgent }) {
+    const allowed = new Set(["view", "book", "hire", "github", "resume", "website"]);
+    if (!allowed.has(kind)) throw new Error("Unknown tap");
+    const cleanSession = String(sessionId || "unknown").replace(/[^a-zA-Z0-9_-]/g, "") || "unknown";
+    if (kind === "view") {
+      await this.logScan({ sessionId: cleanSession, ip, userAgent });
+    }
+    this.ctx.storage.sql.exec(
+      "INSERT INTO hi_events (ts, session_id, kind, ip, user_agent, current_ride) VALUES (?, ?, ?, ?, ?, ?)",
+      new Date().toISOString(),
+      cleanSession,
+      kind,
+      ip || "",
+      userAgent || "",
+      this.state.session?.id === cleanSession ? 1 : 0,
+    );
+    await this.touch();
+    return this.hiCounts();
+  }
+
+  hiCounts() {
+    const rows = this.ctx.storage.sql
+      .exec("SELECT kind, COUNT(*) AS count FROM hi_events GROUP BY kind")
+      .toArray();
+    const counts = { view: 0, book: 0, hire: 0, github: 0, resume: 0, website: 0 };
+    for (const row of rows) counts[row.kind] = Number(row.count || 0);
+    return counts;
+  }
+
   listScans() {
     const scans = this.scans();
-    return { scans: scans.slice().reverse(), total: scans.length };
+    return { scans: scans.slice().reverse(), total: scans.length, hi: this.hiCounts() };
   }
 
   getState() {
@@ -597,6 +640,20 @@ export class RideSession extends DurableObject {
     if (request.method === "GET" && url.pathname === "/api/scans") {
       return Response.json(this.listScans(), { headers: { "cache-control": "no-store" } });
     }
+    if (request.method === "POST" && url.pathname === "/api/hi-event") {
+      try {
+        const body = await request.json().catch(() => ({}));
+        const counts = await this.logHiEvent({
+          sessionId: body.sessionId,
+          kind: body.kind,
+          ip: request.headers.get("x-tales-client-ip") || "",
+          userAgent: request.headers.get("user-agent") || "",
+        });
+        return Response.json({ ok: true, hi: counts }, { headers: { "cache-control": "no-store" } });
+      } catch (error) {
+        return Response.json({ error: error.message || "Bad event" }, { status: 400 });
+      }
+    }
     if (request.method === "POST" && url.pathname === "/api/tour-complete") {
       try {
         const body = await request.json().catch(() => ({}));
@@ -627,7 +684,7 @@ export class RideSession extends DurableObject {
       return new Response(null, {
         status: 302,
         headers: {
-          location: `${siteOrigin()}/`,
+          location: `/hi?session=${encodeURIComponent(sessionId)}`,
           "cache-control": "no-store",
         },
       });

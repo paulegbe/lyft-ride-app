@@ -70,6 +70,11 @@ try {
   assert(passengerHtml.includes("liveFrame"), "passenger frame");
   assert(passengerHtml.includes("triviaScreen"), "passenger trivia screen");
   assert(passengerHtml.includes("triviaIntroScreen"), "passenger trivia intro screen");
+  assert(passengerHtml.includes("Scan me"), "passenger QR screen says Scan me");
+  const hi = await fetch(`${base}/hi`);
+  const hiHtml = await hi.text();
+  assert(hi.ok && hiHtml.includes("Book a shoot") && hiHtml.includes("Hire me"), "hi landing page");
+  assert(!hiHtml.toLowerCase().includes("credit repair"), "hi page has no credit repair");
   assert(passengerHtml.includes("apple-mobile-web-app-capable"), "passenger is marked as a home-screen app");
   const manifest = await fetch(`${base}/manifest.webmanifest`);
   const manifestJson = await manifest.json();
@@ -191,7 +196,15 @@ try {
 
   const scan = await fetch(`${base}/r/${autoSession}`, { redirect: "manual" });
   assert(scan.status === 302, "scan redirects");
-  assert(scan.headers.get("location") === "https://akamapaul.com/", "scan opens the real site");
+  assert(scan.headers.get("location") === `/hi?session=${autoSession}`, "scan opens the hi page");
+  const hiVisit = await fetch(`${base}/hi?session=${autoSession}`);
+  assert(hiVisit.ok, "hi page opens for a scanned ride");
+  const tap = await fetch(`${base}/api/hi-event`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ sessionId: autoSession, kind: "book" }),
+  });
+  assert(tap.ok, "hi button tap is logged");
 
   state = await (await fetch(`${base}/api/state`)).json();
   assert(state.scansThisRide >= 1, "scan counted for this ride");
@@ -199,6 +212,8 @@ try {
   const scans = await (await fetch(`${base}/api/scans`)).json();
   assert(scans.total >= 1, "scan log stores the ride");
   assert(scans.scans[0]?.sessionId === autoSession, "scan log keeps the session");
+  assert(scans.hi?.view >= 1, "hi page views are counted");
+  assert(scans.hi?.book >= 1, "hi button taps are counted");
 
   const qr = await fetch(`${base}/api/qr.svg?session=${autoSession}`);
   assert((await qr.text()).includes("<svg"), "qr svg");

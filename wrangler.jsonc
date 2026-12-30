@@ -30,6 +30,8 @@
       "/live",
       "/live/*",
       "/r/*",
+      "/hi",
+      "/hi/",
       "/.wf_graphql",
       "/.wf_graphql/*"
     ]

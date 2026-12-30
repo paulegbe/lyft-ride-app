@@ -106,6 +106,30 @@ async function handle(request, env) {
     return rideStub(env).fetch(request);
   }
 
+  if (request.method === "POST" && url.pathname === "/api/hi-event") {
+    const headers = new Headers(request.headers);
+    headers.set("x-tales-client-ip", clientIp(request));
+    return rideStub(env).fetch(new Request(request, { headers }));
+  }
+
+  if ((request.method === "GET" || request.method === "HEAD") && (url.pathname === "/hi" || url.pathname === "/hi/")) {
+    const sessionId = (url.searchParams.get("session") || "").replace(/[^a-zA-Z0-9_-]/g, "") || "unknown";
+    if (request.method === "GET") {
+      const headers = new Headers(request.headers);
+      headers.set("x-tales-client-ip", clientIp(request));
+      headers.set("content-type", "application/json");
+      await rideStub(env).fetch(
+        new Request(new URL("/api/hi-event", request.url), {
+          method: "POST",
+          headers,
+          body: JSON.stringify({ sessionId, kind: "view" }),
+        }),
+      );
+    }
+    const page = await env.ASSETS.fetch(new Request(new URL("/hi-page.html", request.url), request));
+    return page;
+  }
+
   if (request.method === "POST" && url.pathname === "/api/command") {
     if (!(await driverAuthorized(request, url, env))) {
       return json({ error: "Driver key required" }, 401);
@@ -116,7 +140,7 @@ async function handle(request, env) {
   if ((request.method === "GET" || request.method === "HEAD") && url.pathname === "/api/qr.svg") {
     const state = await rideStub(env).getState();
     const sessionId = url.searchParams.get("session") || state.session?.id || "preview";
-    const target = `${publicBase(request, env)}/r/${encodeURIComponent(sessionId)}`;
+    const target = `${publicBase(request, env)}/hi?session=${encodeURIComponent(sessionId)}`;
     const svg = qrSvg(target);
     return new Response(request.method === "HEAD" ? null : svg, {
       headers: {

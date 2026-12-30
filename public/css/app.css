@@ -463,19 +463,26 @@ img { max-width: 100%; display: block; }
 .trivia.revealed .trivia-line { color: var(--muted); }
 
 .qr {
-  grid-template-columns: 1.05fr 0.95fr;
+  grid-template-columns: 1fr 1fr;
   align-items: center;
   gap: clamp(18px, 4vw, 48px);
   padding: clamp(22px, 5vw, 64px);
 }
-.qr h1 {
-  margin: 12px 0;
+.qr-pitch h1, #pitchLine {
+  margin: 12px 0 0;
   font-family: var(--serif);
   font-weight: 400;
-  font-size: clamp(2.8rem, 6.4vw, 6rem);
-  line-height: 0.92;
+  font-size: clamp(2.2rem, 4.4vw, 4.4rem);
+  line-height: 0.96;
+  max-width: 16ch;
+  transition: opacity 280ms ease;
 }
-.qr .sub { font-size: clamp(1.05rem, 2vw, 1.45rem); max-width: 24ch; }
+#pitchLine.fading { opacity: 0; }
+.pitch-footer {
+  margin: 22px 0 0;
+  color: var(--muted);
+  font-size: clamp(1rem, 1.6vw, 1.25rem);
+}
 .qr-card {
   background: var(--paper);
   color: var(--ink);
@@ -483,9 +490,10 @@ img { max-width: 100%; display: block; }
   display: grid;
   justify-items: center;
   gap: 10px;
+  justify-self: center;
 }
-.qr-card img { width: min(52vh, 420px); height: auto; background: var(--paper); }
-.qr-card p { margin: 0; letter-spacing: 0.08em; text-transform: uppercase; font-size: 0.78rem; }
+.qr-card img { width: min(62vh, 520px); height: auto; background: var(--paper); }
+.qr-card p { margin: 0; letter-spacing: 0.14em; text-transform: uppercase; font-size: 0.92rem; }
 .scan-thanks {
   margin-top: 18px;
   font-family: var(--serif);
@@ -505,9 +513,15 @@ body.is-paused .paused-flag { display: inline; }
   to { transform: scale(1.1) translate3d(-1.5%, -1%, 0); }
 }
 
-@media (max-width: 860px) {
-  .qr { grid-template-columns: 1fr; }
-  .qr-card img { width: min(72vw, 340px); }
+@media (max-width: 860px), (orientation: portrait) {
+  .qr {
+    grid-template-columns: 1fr;
+    align-content: center;
+    justify-items: center;
+    text-align: center;
+  }
+  .qr-card img { width: min(62vw, 420px); }
+  #pitchLine { max-width: 18ch; }
   .trivia-options { grid-template-columns: 1fr; }
 }
 @media (orientation: landscape) and (max-height: 520px) {
@@ -515,6 +529,62 @@ body.is-paused .paused-flag { display: inline; }
   .qr h1 { font-size: clamp(2.2rem, 8vh, 3.6rem); }
   .trivia-timer, .trivia-answer { font-size: clamp(2.4rem, 10vh, 4.2rem); }
 }
+.hi-page {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--black);
+  color: var(--beige);
+}
+.hi {
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: max(28px, env(safe-area-inset-top)) 22px max(28px, env(safe-area-inset-bottom));
+  display: grid;
+  align-content: center;
+  gap: 16px;
+}
+.hi h1 {
+  margin: 0;
+  font-family: var(--serif);
+  font-weight: 400;
+  font-size: clamp(3rem, 14vw, 4.6rem);
+  line-height: 0.9;
+}
+.hi-intro {
+  margin: 0;
+  max-width: 28ch;
+  font-size: 1.15rem;
+  line-height: 1.35;
+}
+.hi-actions {
+  display: grid;
+  gap: 12px;
+  margin-top: 10px;
+}
+.hi-btn {
+  display: grid;
+  place-items: center;
+  min-height: 64px;
+  padding: 14px 18px;
+  background: var(--beige);
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 1.25rem;
+}
+.hi-secondary {
+  display: flex;
+  gap: 18px;
+  margin: 4px 0 0;
+}
+.hi-secondary a, .hi-website {
+  color: var(--beige);
+}
+.hi-website {
+  margin-top: 8px;
+  font-size: 0.98rem;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .idle .photo { animation: none; transform: none; }
+  #pitchLine { transition: none; }
 }

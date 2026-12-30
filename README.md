@@ -1,6 +1,8 @@
 # Tales ride screens
 
-A first prototype for Paul (Tales, Tales of a Village). He drives for Lyft and wants a passenger in the back seat to see his work, then leave with [akamapaul.com](https://akamapaul.com/).
+An in-car passenger tablet and a driver phone. Paul drives for Lyft and wants a passenger in the back seat to see his work, then leave with [akamapaul.com](https://akamapaul.com/). The first conversion goal is a QR scan. Later changes should follow real ride data.
+
+Team roles, file ownership, and the merge workflow are in [TEAM.md](TEAM.md).
 
 There are two interfaces:
 
@@ -27,6 +29,8 @@ On a phone and tablet, use the computer’s LAN address instead of `127.0.0.1`, 
 ```bash
 npm test
 ```
+
+Pull requests also run that smoke test in GitHub Actions. It starts the server, checks the live-site proxy, and walks a ride through start, pause, tour, QR, scan, and reset.
 
 ## How a ride runs
 

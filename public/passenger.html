@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Passenger · Tales ride</title>
+    <link rel="icon" href="https://cdn.prod.website-files.com/695bfa027c0ed258d3189d66/698605e3c6fa426ff737c2ee_favicon.png" />
+    <link rel="stylesheet" href="/css/app.css" />
+  </head>
+  <body>
+    <main class="passenger">
+      <section class="screen idle on" id="idleScreen">
+        <div class="photo" aria-hidden="true"></div>
+        <div class="copy">
+          <p class="kicker" id="idleKicker">Paul Egbe · Tales of a Village</p>
+          <h1 id="idleLine">A quiet seat.</h1>
+          <p class="sub" id="idleSub">If you want a story, it starts in a moment.</p>
+        </div>
+      </section>
+
+      <section class="screen opener" id="openerScreen">
+        <div class="copy">
+          <p class="kicker" id="openerKicker">Tales of a Village</p>
+          <h1 id="openerLine">Akama, can I tell you about yourself?</h1>
+        </div>
+      </section>
+
+      <section class="screen tour" id="tourScreen">
+        <div class="tour-bar">
+          <div>
+            <p class="kicker">Live site <span class="paused-flag">· paused</span></p>
+            <strong id="tourLabel">Home</strong>
+          </div>
+          <div class="progress" id="progress" aria-hidden="true"></div>
+          <span class="live-pill">Live</span>
+        </div>
+        <div class="tour-stage">
+          <iframe id="liveFrame" title="Live akamapaul.com" src="about:blank"></iframe>
+          <div class="tour-loading" id="tourLoading">Opening the live site</div>
+        </div>
+        <div class="tour-caption">
+          <strong id="tourCaption">akamapaul.com</strong>
+          <span class="muted" id="tourPath">akamapaul.com</span>
+        </div>
+      </section>
+
+      <section class="screen qr" id="qrScreen">
+        <div>
+          <p class="kicker" id="qrKicker">Take it with you</p>
+          <h1 id="qrLine">Scan to open akamapaul.com on your phone.</h1>
+          <p class="sub" id="qrSub">The stories, the portraits, and the shop stay with you after the ride.</p>
+          <p class="scan-thanks" id="scanThanks">Got it. The site is opening on your phone.</p>
+        </div>
+        <div class="qr-card">
+          <img id="qrImage" alt="QR code that opens akamapaul.com" />
+          <p>akamapaul.com</p>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="/js/passenger.js"></script>
+  </body>
+</html>

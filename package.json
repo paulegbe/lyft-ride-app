@@ -1,0 +1,17 @@
+{
+  "name": "tales-ride",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Driver and passenger ride screens that turn a Lyft ride into a lead for akamapaul.com",
+  "type": "module",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node test/smoke.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "qrcode": "^1.5.4"
+  }
+}

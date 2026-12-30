@@ -1,0 +1,85 @@
+{
+  "siteOrigin": "https://akamapaul.com",
+  "openerMs": 9000,
+  "stepMs": 14000,
+  "opener": [
+    {
+      "kicker": "Tales of a Village",
+      "line": "Akama, can I tell you about yourself?"
+    },
+    {
+      "kicker": "About",
+      "line": "A visual storyteller from Lagos, working in Atlanta."
+    },
+    {
+      "kicker": "Tales from my Village",
+      "line": "Introspect — to examine one’s own thoughts and feelings."
+    }
+  ],
+  "steps": [
+    {
+      "id": "home",
+      "path": "/",
+      "label": "Home",
+      "caption": "akamapaul.com"
+    },
+    {
+      "id": "introspect",
+      "path": "/tales-from-my-village/introspect",
+      "label": "The line",
+      "caption": "Akama, can I tell you about yourself?"
+    },
+    {
+      "id": "works",
+      "path": "/works/1",
+      "label": "Selected work",
+      "caption": "14 stories, including Effy Kawira, Ruth and Boaz, and Àdìrẹ"
+    },
+    {
+      "id": "effy",
+      "path": "/work/effy-kawira",
+      "label": "Effy Kawira",
+      "caption": "Effy Kawira"
+    },
+    {
+      "id": "ruth",
+      "path": "/work/ruth-and-boaz",
+      "label": "Ruth and Boaz",
+      "caption": "Ruth and Boaz"
+    },
+    {
+      "id": "adire",
+      "path": "/work/adire",
+      "label": "Àdìrẹ",
+      "caption": "Àdìrẹ"
+    },
+    {
+      "id": "about",
+      "path": "/about",
+      "label": "About",
+      "caption": "Lagos to Atlanta · Muse In Her Era"
+    },
+    {
+      "id": "shop",
+      "path": "/shop",
+      "label": "Shop",
+      "caption": "Tales of a Village · American Dream"
+    },
+    {
+      "id": "clothing",
+      "path": "/shop-clothing",
+      "label": "American Dream",
+      "caption": "Samples ready to ship. Made to order."
+    }
+  ],
+  "qr": {
+    "kicker": "Take it with you",
+    "line": "Scan to open akamapaul.com on your phone.",
+    "sub": "The stories, the portraits, and the shop stay with you after the ride."
+  },
+  "idle": {
+    "kicker": "Paul Egbe · Tales of a Village",
+    "line": "A quiet seat.",
+    "sub": "If you want a story, it starts in a moment."
+  }
+}

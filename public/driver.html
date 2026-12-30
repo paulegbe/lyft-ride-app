@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Driver · Tales ride</title>
+    <link rel="icon" href="https://cdn.prod.website-files.com/695bfa027c0ed258d3189d66/698605e3c6fa426ff737c2ee_favicon.png" />
+    <link rel="stylesheet" href="/css/app.css" />
+  </head>
+  <body>
+    <main class="driver">
+      <header class="topbar">
+        <div class="wordmark">akama.</div>
+        <div class="conn" id="conn"><i></i><span>Connecting</span></div>
+      </header>
+
+      <section class="status-card" aria-live="polite">
+        <p class="kicker">Passenger screen</p>
+        <h2 id="statusTitle">Idle</h2>
+        <p id="statusDetail">Waiting for a passenger.</p>
+      </section>
+
+      <section class="driver-actions">
+        <button class="btn primary" id="startBtn" type="button">I have a passenger</button>
+        <button class="btn" id="nextBtn" type="button" disabled>Next <small>Advance the passenger screen</small></button>
+        <button class="btn" id="pauseBtn" type="button" disabled>Pause <small>Hold the current screen</small></button>
+        <button class="btn" id="qrBtn" type="button" disabled>Skip to QR <small>End on the scan screen</small></button>
+        <button class="btn danger" id="resetBtn" type="button" disabled>Ride ended <small>Return the tablet to idle</small></button>
+      </section>
+
+      <section>
+        <div class="scan-grid">
+          <div>
+            <span class="kicker">This ride</span>
+            <b id="scansRide">0</b>
+          </div>
+          <div>
+            <span class="kicker">All rides</span>
+            <b id="scansTotal">0</b>
+          </div>
+        </div>
+        <ul class="scan-list" id="scanList">
+          <li>No QR scans yet.</li>
+        </ul>
+      </section>
+    </main>
+    <script type="module" src="/js/driver.js"></script>
+  </body>
+</html>

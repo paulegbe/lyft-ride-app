@@ -100,9 +100,27 @@ try {
   state = await command("advance");
   assert(state.phase === "tour", "advance enters the live tour");
   assert(state.step?.path === "/", "tour starts at home");
+  assert(state.scrollPxPerSec > 0, "tour exposes the scroll pace");
+  assert(state.stepMaxMs >= 30000, "tour keeps a maximum stop time");
+
+  const stale = await fetch(`${base}/api/tour-complete`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ sessionId: "nope", stepIndex: 0 }),
+  });
+  const staleState = await stale.json();
+  assert(stale.ok && staleState.stepIndex === 0, "stale tour completion does not skip a stop");
+
+  const finished = await fetch(`${base}/api/tour-complete`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ sessionId: state.session.id, stepIndex: 0 }),
+  });
+  state = await finished.json();
+  assert(finished.ok && state.stepIndex === 1, "tour completion advances to the next stop");
 
   const tourSteps = state.steps || [];
-  for (let i = 1; i < tourSteps.length; i += 1) {
+  for (let i = state.stepIndex + 1; i < tourSteps.length; i += 1) {
     state = await command("advance");
     assert(state.phase === "tour", `tour step ${i + 1} stays on the live site`);
     assert(state.stepIndex === i, `tour advances to step ${i + 1}`);

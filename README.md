@@ -39,11 +39,11 @@ Pull requests also run that smoke test in GitHub Actions. It starts `wrangler de
 1. Passenger tablet stays on the idle photograph.
 2. Paul taps **I have a passenger**. A ride session starts.
 3. The tablet shows a short opener built from lines already on the site, including “Akama, can I tell you about yourself?”
-4. The tablet walks the live site: home, the introspect story, selected work, Effy Kawira, Ruth and Boaz, Àdìrẹ, About, the Tales of a Village shop, and the American Dream drop.
+4. The tablet walks the live site: home, the introspect story, selected work, Effy Kawira, Ruth and Boaz, Àdìrẹ, About, the Tales of a Village shop, and the American Dream drop. Each stop starts at the top, pauses, scrolls smoothly to the bottom, pauses again, and only then moves on.
 5. The sequence ends on a QR code. Scanning it logs the ride and sends the passenger’s phone to akamapaul.com.
 6. **Ride ended** returns the tablet to idle.
 
-The tour advances on its own. Paul can still pause, jump ahead, or skip straight to the QR.
+The tour advances after each page finishes scrolling. A maximum stop time still moves the ride along if a page never reports that it reached the bottom. Paul can still pause, jump ahead, or skip straight to the QR. Pause also holds the scroll.
 
 ## Why the live site is shown through this Worker
 
@@ -97,7 +97,12 @@ Edit `ride-config.json`:
 
 - `opener` — the lines shown after the ride starts
 - `steps` — live paths, labels, and captions
-- `openerMs` and `stepMs` — how long each beat stays up
+- `openerMs` — how long the opening lines stay up
+- `scrollTopPauseMs` and `scrollBottomPauseMs` — the brief holds at the top and bottom of each tour page
+- `scrollPxPerSec` — how fast the page scrolls
+- `scrollSettleMs` — how long the tablet waits for lazy images to finish changing the page height
+- `stepMaxMs` — the longest a tour stop may last if the tablet never reports that scrolling finished
+- `stepMs` — kept for older notes; tour stops no longer advance on this fixed timer
 - `qr` and `idle` — the closing and waiting copy
 
 The Worker reads that file from the deployed bundle. After a change, run `npx wrangler deploy` so the next ride picks it up.

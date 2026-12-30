@@ -2,6 +2,11 @@
   "siteOrigin": "https://akamapaul.com",
   "openerMs": 9000,
   "stepMs": 14000,
+  "stepMaxMs": 90000,
+  "scrollTopPauseMs": 2000,
+  "scrollBottomPauseMs": 2200,
+  "scrollPxPerSec": 72,
+  "scrollSettleMs": 900,
   "opener": [
     {
       "kicker": "Tales of a Village",

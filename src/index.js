@@ -102,6 +102,10 @@ async function handle(request, env) {
     return rideStub(env).fetch(request);
   }
 
+  if (request.method === "POST" && url.pathname === "/api/tour-complete") {
+    return rideStub(env).fetch(request);
+  }
+
   if (request.method === "POST" && url.pathname === "/api/command") {
     if (!(await driverAuthorized(request, url, env))) {
       return json({ error: "Driver key required" }, 401);

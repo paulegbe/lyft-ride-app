@@ -110,6 +110,11 @@ export class RideSession extends DurableObject {
       opener: config.opener,
       openerMs: config.openerMs,
       stepMs: config.stepMs,
+      stepMaxMs: config.stepMaxMs,
+      scrollTopPauseMs: config.scrollTopPauseMs,
+      scrollBottomPauseMs: config.scrollBottomPauseMs,
+      scrollPxPerSec: config.scrollPxPerSec,
+      scrollSettleMs: config.scrollSettleMs,
       qr: config.qr,
       idle: config.idle,
       siteOrigin: siteOrigin(config),
@@ -153,7 +158,7 @@ export class RideSession extends DurableObject {
   durationForPhase() {
     const config = loadConfig();
     if (this.state.phase === "opener") return config.openerMs || 9000;
-    if (this.state.phase === "tour") return config.stepMs || 14000;
+    if (this.state.phase === "tour") return config.stepMaxMs || 90000;
     return null;
   }
 
@@ -256,6 +261,14 @@ export class RideSession extends DurableObject {
     this.state.remainingMs = null;
     await this.armTimer(wait);
     await this.touch();
+  }
+
+  async tourComplete({ sessionId, stepIndex }) {
+    if (this.state.phase !== "tour" || this.state.paused) return this.publicState();
+    if (!sessionId || this.state.session?.id !== sessionId) return this.publicState();
+    if (Number(stepIndex) !== this.state.stepIndex) return this.publicState();
+    await this.advance("tour");
+    return this.publicState();
   }
 
   async applyCommand(action) {
@@ -386,6 +399,15 @@ export class RideSession extends DurableObject {
     }
     if (request.method === "GET" && url.pathname === "/api/scans") {
       return Response.json(this.listScans(), { headers: { "cache-control": "no-store" } });
+    }
+    if (request.method === "POST" && url.pathname === "/api/tour-complete") {
+      try {
+        const body = await request.json().catch(() => ({}));
+        const state = await this.tourComplete(body);
+        return Response.json(state, { headers: { "cache-control": "no-store" } });
+      } catch (error) {
+        return Response.json({ error: error.message || "Bad tour progress" }, { status: 400 });
+      }
     }
     if (request.method === "POST" && url.pathname === "/api/command") {
       try {

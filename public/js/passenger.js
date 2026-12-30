@@ -17,8 +17,9 @@ let lastPath = "";
 let lastSession = "";
 let lastScans = 0;
 let openerTimer = null;
-let scrollTimer = null;
 let currentState = null;
+let tourKey = "";
+let scrollRun = null;
 
 function show(phase) {
   for (const [name, node] of Object.entries(screens)) {
@@ -32,29 +33,150 @@ function liveSrc(path) {
 }
 
 function stopScroll() {
-  if (scrollTimer) clearInterval(scrollTimer);
-  scrollTimer = null;
+  if (scrollRun) scrollRun.stop();
+  scrollRun = null;
 }
 
-function startScroll() {
+function frameMetrics() {
+  const win = frame.contentWindow;
+  const doc = frame.contentDocument;
+  if (!win || !doc) return null;
+  const height = Math.max(doc.documentElement.scrollHeight, doc.body?.scrollHeight || 0);
+  const view = win.innerHeight || 0;
+  return {
+    win,
+    max: Math.max(0, height - view),
+    y: win.scrollY || doc.documentElement.scrollTop || 0,
+  };
+}
+
+function startTourScroll(state) {
   stopScroll();
-  if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-  const started = Date.now();
-  scrollTimer = setInterval(() => {
-    if (!currentState || currentState.paused || currentState.phase !== "tour") return;
-    if (Date.now() - started < 4500) return;
+  const sessionId = state.session?.id;
+  const stepIndex = state.stepIndex;
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const topPause = Math.max(0, state.scrollTopPauseMs ?? 2000);
+  const bottomPause = Math.max(0, state.scrollBottomPauseMs ?? 2200);
+  const settleMs = Math.max(200, state.scrollSettleMs ?? 900);
+  const pxPerSec = Math.max(24, state.scrollPxPerSec ?? 72);
+
+  const run = {
+    stopped: false,
+    paused: Boolean(state.paused),
+    phase: "top",
+    phaseLeft: topPause,
+    lastTs: 0,
+    settleLeft: settleMs,
+    lastMax: 0,
+    reported: false,
+    raf: 0,
+    stop() {
+      this.stopped = true;
+      if (this.raf) cancelAnimationFrame(this.raf);
+    },
+    setPaused(paused) {
+      this.paused = paused;
+      this.lastTs = 0;
+    },
+  };
+  scrollRun = run;
+
+  const reportDone = async () => {
+    if (run.reported || run.stopped) return;
+    run.reported = true;
     try {
-      const win = frame.contentWindow;
-      const doc = frame.contentDocument;
-      if (!win || !doc) return;
-      const max = Math.max(0, doc.documentElement.scrollHeight - win.innerHeight);
-      if (max < 40) return;
-      const next = Math.min(max, win.scrollY + Math.max(0.6, win.innerHeight * 0.004));
-      win.scrollTo(0, next);
+      const res = await fetch("/api/tour-complete", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ sessionId, stepIndex }),
+      });
+      if (!res.ok) run.reported = false;
     } catch {
-      // The live page is same-origin through the proxy. If a load is mid-flight, skip a tick.
+      run.reported = false;
     }
-  }, 90);
+  };
+
+  const tick = (ts) => {
+    if (run.stopped) return;
+    run.raf = requestAnimationFrame(tick);
+    if (run.paused || currentState?.paused) {
+      run.lastTs = 0;
+      return;
+    }
+    if (!run.lastTs) {
+      run.lastTs = ts;
+      return;
+    }
+    const dt = Math.min(64, ts - run.lastTs);
+    run.lastTs = ts;
+
+    let metrics;
+    try {
+      metrics = frameMetrics();
+    } catch {
+      return;
+    }
+    if (!metrics) return;
+
+    if (run.phase === "top") {
+      metrics.win.scrollTo(0, 0);
+      run.phaseLeft -= dt;
+      if (run.phaseLeft <= 0) {
+        run.phase = metrics.max < 8 || reduceMotion ? "settle" : "scroll";
+        run.settleLeft = settleMs;
+        run.lastMax = metrics.max;
+      }
+      return;
+    }
+
+    if (run.phase === "scroll") {
+      const next = Math.min(metrics.max, metrics.y + pxPerSec * (dt / 1000));
+      metrics.win.scrollTo(0, next);
+      if (next >= metrics.max - 2) {
+        run.phase = "settle";
+        run.settleLeft = settleMs;
+        run.lastMax = metrics.max;
+      }
+      return;
+    }
+
+    if (run.phase === "settle") {
+      if (metrics.max > run.lastMax + 4) {
+        run.lastMax = metrics.max;
+        run.settleLeft = settleMs;
+        if (!reduceMotion && metrics.max >= 8) run.phase = "scroll";
+        return;
+      }
+      metrics.win.scrollTo(0, metrics.max);
+      run.settleLeft -= dt;
+      if (run.settleLeft <= 0) {
+        run.phase = "bottom";
+        run.phaseLeft = bottomPause;
+      }
+      return;
+    }
+
+    if (run.phase === "bottom") {
+      if (metrics.max > run.lastMax + 4) {
+        run.lastMax = metrics.max;
+        run.phase = reduceMotion ? "settle" : "scroll";
+        run.settleLeft = settleMs;
+        return;
+      }
+      metrics.win.scrollTo(0, metrics.max);
+      run.phaseLeft -= dt;
+      if (run.phaseLeft <= 0) {
+        run.phase = "done";
+      }
+      return;
+    }
+
+    if (run.phase === "done") {
+      reportDone();
+    }
+  };
+
+  run.raf = requestAnimationFrame(tick);
 }
 
 function renderOpener(state) {
@@ -97,8 +219,8 @@ function render(state) {
     if (!openerTimer) {
       openerTimer = setInterval(() => {
         if (currentState?.phase === "opener" && !currentState.paused) {
-        renderOpener({ ...currentState, serverNow: Date.now() });
-      }
+          renderOpener({ ...currentState, serverNow: Date.now() });
+        }
       }, 400);
     }
   } else if (openerTimer) {
@@ -112,15 +234,22 @@ function render(state) {
     document.getElementById("tourPath").textContent = `akamapaul.com${state.step.path === "/" ? "" : state.step.path}`;
     renderProgress(state);
     const src = liveSrc(state.step.path);
+    const nextKey = `${state.session?.id || ""}:${state.stepIndex}:${src}`;
     if (lastPath !== src) {
       lastPath = src;
+      tourKey = nextKey;
       tourLoading.classList.add("on");
+      stopScroll();
       frame.src = src;
+    } else if (tourKey !== nextKey) {
+      tourKey = nextKey;
+      startTourScroll(state);
+    } else if (scrollRun) {
+      scrollRun.setPaused(Boolean(state.paused));
     }
-    if (!state.paused) startScroll();
-    else stopScroll();
   } else {
     stopScroll();
+    tourKey = "";
     if (state.phase !== "tour") lastPath = "";
   }
 
@@ -148,7 +277,14 @@ function render(state) {
 
 frame.addEventListener("load", () => {
   tourLoading.classList.remove("on");
-  if (currentState?.phase === "tour" && !currentState.paused) startScroll();
+  if (currentState?.phase === "tour" && currentState.step) {
+    try {
+      frame.contentWindow?.scrollTo(0, 0);
+    } catch {
+      // The live page is same-origin through the proxy.
+    }
+    startTourScroll(currentState);
+  }
 });
 
 connectState(render);

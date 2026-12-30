@@ -200,6 +200,14 @@ function triviaSecondsLeft(state) {
   return Math.max(0, Math.ceil(left / 1000));
 }
 
+function escapeHtml(value) {
+  return String(value)
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
 function renderTrivia(state) {
   const trivia = state.trivia || {};
   const revealed = trivia.beat === "answer";
@@ -213,7 +221,7 @@ function renderTrivia(state) {
     .map((option, index) => {
       const letter = String.fromCharCode(65 + index);
       const correct = revealed && trivia.answerIndex === index;
-      return `<li class="${correct ? "correct" : ""}"><span>${letter}</span>${option}</li>`;
+      return `<li class="${correct ? "correct" : ""}"><span>${letter}</span>${escapeHtml(option)}</li>`;
     })
     .join("");
   document.getElementById("triviaLine").textContent = revealed ? "The answer" : trivia.line || "";

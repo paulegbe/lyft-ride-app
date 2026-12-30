@@ -136,6 +136,8 @@ try {
   assert(state.trivia?.beat === "question", "trivia starts on the question");
   assert(state.trivia?.question, "trivia shows a question");
   assert(state.trivia?.answer == null, "trivia hides the answer until the reveal");
+  assert(state.trivia?.answerIndex == null, "trivia hides the correct option until the reveal");
+  assert(Array.isArray(state.trivia?.options) && state.trivia.options.length === 4, "trivia shows four answer options");
   assert(state.trivia?.untilQr === 5, "driver can see when the next QR is coming");
   const triviaNs = [state.trivia.n];
 
@@ -198,6 +200,8 @@ try {
   state = await (await fetch(`${base}/api/state`)).json();
   assert(state.phase === "trivia" && state.trivia?.beat === "answer", "trivia reveals the answer after the countdown");
   assert(state.trivia?.answer, "revealed trivia includes the answer");
+  assert(Number.isInteger(state.trivia?.answerIndex), "revealed trivia marks the correct option");
+  assert(state.trivia.options[state.trivia.answerIndex] === state.trivia.answer, "highlighted option matches the answer text");
   state = await command("reset");
   assert(state.phase === "idle", "reset leaves trivia and returns to idle");
 

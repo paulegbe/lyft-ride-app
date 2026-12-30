@@ -380,8 +380,9 @@ img { max-width: 100%; display: block; }
   margin: 22px 0 0;
   padding: 0;
   display: grid;
+  grid-template-columns: 1fr 1fr;
   gap: 10px;
-  max-width: 42rem;
+  max-width: 52rem;
 }
 .trivia-options li {
   display: grid;
@@ -468,6 +469,7 @@ body.is-paused .paused-flag { display: inline; }
 @media (max-width: 860px) {
   .qr { grid-template-columns: 1fr; }
   .qr-card img { width: min(72vw, 340px); }
+  .trivia-options { grid-template-columns: 1fr; }
 }
 @media (orientation: landscape) and (max-height: 520px) {
   .idle h1, .opener h1, .trivia h1 { font-size: clamp(2.4rem, 8vh, 4.4rem); }

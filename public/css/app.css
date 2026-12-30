@@ -371,6 +371,36 @@ img { max-width: 100%; display: block; }
   line-height: 0.94;
   max-width: 16ch;
 }
+.trivia.has-options h1 {
+  font-size: clamp(2.1rem, 4.6vw, 4.2rem);
+  max-width: 22ch;
+}
+.trivia-options {
+  list-style: none;
+  margin: 22px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+  max-width: 42rem;
+}
+.trivia-options li {
+  display: grid;
+  grid-template-columns: 2.2rem 1fr;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 14px;
+  border: 1px solid var(--line);
+  font-size: clamp(1.15rem, 2.2vw, 1.7rem);
+}
+.trivia-options span {
+  color: var(--muted);
+  letter-spacing: 0.12em;
+}
+.trivia-options li.correct {
+  border-color: var(--beige);
+  background: rgba(229, 227, 220, 0.12);
+}
+.trivia-options li.correct span { color: var(--beige); }
 .trivia-line {
   margin: 22px 0 0;
   font-size: clamp(1.15rem, 2.2vw, 1.7rem);

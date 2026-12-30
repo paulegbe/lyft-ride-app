@@ -203,9 +203,19 @@ function triviaSecondsLeft(state) {
 function renderTrivia(state) {
   const trivia = state.trivia || {};
   const revealed = trivia.beat === "answer";
+  const options = Array.isArray(trivia.options) ? trivia.options : [];
   document.getElementById("triviaKicker").textContent = trivia.kicker || "Quick trivia while we ride";
-  document.getElementById("triviaCount").textContent = `${(trivia.index || 0) + 1} of ${trivia.count || 0}`;
+  document.getElementById("triviaCount").textContent = `Question ${trivia.number || 1}`;
   document.getElementById("triviaQuestion").textContent = trivia.question || "";
+  const list = document.getElementById("triviaOptions");
+  list.hidden = options.length === 0;
+  list.innerHTML = options
+    .map((option, index) => {
+      const letter = String.fromCharCode(65 + index);
+      const correct = revealed && trivia.answerIndex === index;
+      return `<li class="${correct ? "correct" : ""}"><span>${letter}</span>${option}</li>`;
+    })
+    .join("");
   document.getElementById("triviaLine").textContent = revealed ? "The answer" : trivia.line || "";
   document.getElementById("triviaTimer").hidden = revealed;
   document.getElementById("triviaTimer").textContent = String(triviaSecondsLeft(state));
@@ -213,6 +223,7 @@ function renderTrivia(state) {
   answer.hidden = !revealed;
   answer.textContent = revealed ? trivia.answer || "" : "";
   document.getElementById("triviaScreen").classList.toggle("revealed", revealed);
+  document.getElementById("triviaScreen").classList.toggle("has-options", options.length > 0);
 }
 
 function renderProgress(state) {

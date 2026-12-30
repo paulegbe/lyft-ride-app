@@ -2,7 +2,7 @@
   "siteOrigin": "https://akamapaul.com",
   "openerMs": 9000,
   "stepMs": 14000,
-  "stepMaxMs": 90000,
+  "stepMaxMs": 180000,
   "scrollTopPauseMs": 2000,
   "scrollBottomPauseMs": 2200,
   "scrollPxPerSec": 72,
@@ -79,10 +79,10 @@
   ],
   "trivia": {
     "enabled": true,
-    "count": 3,
+    "qrEvery": 5,
     "questionMs": 8000,
     "answerMs": 4000,
-    "recentAvoid": 24,
+    "qrMs": 15000,
     "kicker": "Quick trivia while we ride",
     "line": "Guess out loud if you like. The answer comes up in a moment."
   },

@@ -103,7 +103,7 @@ try {
   assert(state.phase === "tour", "advance enters the live tour");
   assert(state.step?.path === "/", "tour starts at home");
   assert(state.scrollPxPerSec > 0, "tour exposes the scroll pace");
-  assert(state.stepMaxMs >= 30000, "tour keeps a maximum stop time");
+  assert(state.stepMaxMs >= 120000, "tour keeps a maximum stop time long enough for a full page scroll");
 
   const stale = await fetch(`${base}/api/tour-complete`, {
     method: "POST",
@@ -128,30 +128,34 @@ try {
     assert(state.stepIndex === i, `tour advances to step ${i + 1}`);
   }
   state = await command("advance");
-  assert(state.phase === "trivia", "last tour step opens trivia");
-  assert(state.trivia?.count === 3, "trivia asks the configured number of questions");
+  assert(state.phase === "qr", "last tour step opens the QR screen");
+  assert(state.qrResumeTrivia === true, "the first QR continues into trivia");
+  state = await command("advance");
+  assert(state.phase === "trivia", "QR advances into looping trivia");
+  assert(state.trivia?.number === 1, "trivia starts at question 1");
   assert(state.trivia?.beat === "question", "trivia starts on the question");
   assert(state.trivia?.question, "trivia shows a question");
   assert(state.trivia?.answer == null, "trivia hides the answer until the reveal");
-  const firstTrivia = state.trivia.n;
-  const triviaNs = [firstTrivia];
+  assert(state.trivia?.untilQr === 5, "driver can see when the next QR is coming");
+  const triviaNs = [state.trivia.n];
 
   state = await command("pause");
   assert(state.paused === true && state.phase === "trivia", "pause holds trivia");
   state = await command("resume");
   assert(state.paused === false && state.phase === "trivia", "resume continues trivia");
 
-  state = await command("advance");
-  assert(state.phase === "trivia" && state.trivia.index === 1, "next skips to the next trivia question");
-  triviaNs.push(state.trivia.n);
-  state = await command("advance");
-  assert(state.phase === "trivia" && state.trivia.index === 2, "trivia continues through the round");
-  triviaNs.push(state.trivia.n);
-  assert(new Set(triviaNs).size === triviaNs.length, "trivia does not repeat a question in one ride");
+  for (let i = 2; i <= 5; i += 1) {
+    state = await command("advance");
+    assert(state.phase === "trivia" && state.trivia.number === i, `trivia continues to question ${i}`);
+    triviaNs.push(state.trivia.n);
+  }
+  assert(new Set(triviaNs).size === triviaNs.length, "trivia does not repeat a question before the pool reshuffles");
   assert(triviaNs.every((n) => n !== 30 && n !== 63 && n !== 70), "excluded trivia questions stay out");
 
   state = await command("advance");
-  assert(state.phase === "qr", "last trivia question opens the QR screen");
+  assert(state.phase === "qr" && state.qrResumeTrivia === true, "every fifth trivia question returns to the QR screen");
+  state = await command("advance");
+  assert(state.phase === "trivia" && state.trivia.number === 6, "trivia keeps looping after the repeat QR");
 
   state = await command("reset");
   state = await command("start");
@@ -186,6 +190,8 @@ try {
   state = await command("advance");
   const lastStep = (state.steps || []).length - 1;
   for (let i = 0; i < lastStep; i += 1) state = await command("advance");
+  state = await command("advance");
+  assert(state.phase === "qr", "a later ride reaches the QR after the tour");
   state = await command("advance");
   assert(state.phase === "trivia", "a later ride can enter trivia");
   await wait((state.trivia?.questionMs || 8000) + 1200);

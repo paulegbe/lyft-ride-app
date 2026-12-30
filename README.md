@@ -7,7 +7,7 @@ Team roles, file ownership, and the merge workflow are in [TEAM.md](TEAM.md).
 There are two interfaces:
 
 1. **Driver** (`/driver`) — Paul’s phone, portrait. A large “I have a passenger” button starts the sequence. He can advance, pause, skip to the QR, and reset to idle when the ride ends. The screen shows what the tablet is displaying, plus QR scan counts.
-2. **Passenger** (`/passenger`) — a cheap tablet in the car. Idle while waiting, a short opener, an automated tour of the live site, a short trivia round, then a large QR code.
+2. **Passenger** (`/passenger`) — a cheap tablet in the car. Idle while waiting, a short opener, an automated tour of the live site, a QR code, then trivia that keeps going for the rest of the ride.
 
 The first conversion goal is a QR scan. The ride flow lives in `ride-config.json`, so the opener lines, tour stops, and timings can change without rewriting the app.
 
@@ -40,11 +40,11 @@ Pull requests also run that smoke test in GitHub Actions. It starts `wrangler de
 2. Paul taps **I have a passenger**. A ride session starts.
 3. The tablet shows a short opener built from lines already on the site, including “Akama, can I tell you about yourself?”
 4. The tablet walks the live site: home, the introspect story, selected work, Effy Kawira, Ruth and Boaz, Àdìrẹ, About, the Tales of a Village shop, and the American Dream drop. Each stop starts at the top, pauses, scrolls smoothly to the bottom, pauses again, and only then moves on.
-5. After the tour, the tablet shows a short trivia round: a few random questions, a countdown, then the answer, then the next question.
-6. The sequence ends on a QR code. Scanning it logs the ride and sends the passenger’s phone to akamapaul.com.
+5. After the tour, the tablet shows the QR code. Scanning it logs the ride and sends the passenger’s phone to akamapaul.com.
+6. Trivia then keeps looping for the rest of the ride: a question, a countdown, the answer, then the next question. After every 5 questions the same scan-tracked QR comes back, then trivia continues.
 7. **Ride ended** returns the tablet to idle.
 
-The tour advances after each page finishes scrolling. A maximum stop time still moves the ride along if a page never reports that it reached the bottom. Paul can still pause, jump ahead, or skip straight to the QR. Pause also holds the scroll and the trivia countdown. During trivia, Next skips to the next question, or to the QR after the last one.
+The tour advances after each page finishes scrolling. A maximum stop time still moves the ride along if a page never reports that it reached the bottom. With the current scroll settings, a typical tour is about 7 minutes. Paul can still pause, jump ahead, or skip to the QR. Pause also holds the scroll, the trivia countdown, and a QR that is about to return to trivia. During trivia, Next skips to the next question, or to the QR when that question finishes a set of 5.
 
 ## Why the live site is shown through this Worker
 
@@ -104,10 +104,10 @@ Edit `ride-config.json`:
 - `scrollSettleMs` — how long the tablet waits for lazy images to finish changing the page height
 - `stepMaxMs` — the longest a tour stop may last if the tablet never reports that scrolling finished
 - `stepMs` — kept for older notes; tour stops no longer advance on this fixed timer
-- `trivia.enabled`, `trivia.count`, `trivia.questionMs`, and `trivia.answerMs` — whether the trivia round runs, how many questions it asks, and how long each question and answer stay up
-- `qr` and `idle` — the closing and waiting copy
+- `trivia.enabled`, `trivia.qrEvery`, `trivia.questionMs`, `trivia.answerMs`, and `trivia.qrMs` — whether trivia runs, how many questions pass before the QR returns, and how long each question, answer, and QR stay up
+- `qr` and `idle` — the QR and waiting copy
 
-Trivia questions live in `data/trivia.json`, with credit to Wisdom Time’s quiz video. Questions 30, 63, and 70 are left out.
+Trivia questions live in `data/trivia.json`, with credit to Wisdom Time’s quiz video. Questions 30, 63, and 70 are left out. When a question has `options` and `answerIndex`, the tablet shows A–D and highlights the correct option.
 
 The Worker reads that file from the deployed bundle. After a change, run `npx wrangler deploy` so the next ride picks it up.
 

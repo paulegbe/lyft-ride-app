@@ -86,7 +86,7 @@ The Worker also serves the driver, passenger, and stage pages as static assets, 
 
 Each QR points at `${PUBLIC_BASE_URL}/hi?session=…`, so a scan can be counted. The Durable Object records the time and the ride session when `/hi` opens. Older `/r/…` links still log the scan and then send the phone to `/hi`.
 
-`/hi` is the phone page: Book a shoot, Hire me, GitHub, and Build my website. Page views and button taps are logged in the Durable Object. `/api/scans` returns those counts to the driver.
+`/hi` is the phone page: Book a shoot, then a Hire me row with Portfolio, GitHub, and Résumé, plus Build my website. Page views and button taps are logged in the Durable Object. `/api/scans` returns those counts to the driver. The résumé file is `public/resume.pdf`. It stays out of git because the repo is public; drop the real PDF into the deploy bundle.
 
 The driver screen shows scans for the current ride and for all rides. The same phone hitting the link again within 15 seconds is redirected but not counted twice.
 
@@ -109,7 +109,7 @@ Edit `ride-config.json`:
 - `trivia.enabled`, `trivia.qrEvery`, `trivia.questionMs`, `trivia.answerMs`, `trivia.qrMs`, `trivia.introMs`, and `trivia.introRepeatMs` — whether trivia runs, how many questions pass before the QR returns, and how long each question, answer, QR, and intro stay up
 - `trivia.kicker` and `trivia.challenge` — the trivia intro lines, including “Quick trivia while we ride”
 - `pitch.lines`, `pitch.rotateMs`, and `pitch.footer` — the rotating QR-screen lines, how long each line stays up, and the footer under them
-- `links.hire`, `links.github`, `links.book`, `links.website`, and `links.resume` — the `/hi` destinations. Résumé stays hidden while `links.resume` is empty
+- `links.hire`, `links.github`, `links.book`, `links.website`, and `links.resume` — the `/hi` destinations. `links.resume` defaults to `/resume.pdf`. Résumé stays hidden if that value is empty
 - `qr` and `idle` — the QR kicker and waiting copy
 
 Trivia questions live in `data/trivia.json`, with credit to Wisdom Time’s quiz video. Questions 30, 63, and 70 are left out. When a question has `options` and `answerIndex`, the tablet shows A–D and highlights the correct option.

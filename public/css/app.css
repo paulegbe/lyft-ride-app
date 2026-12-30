@@ -571,12 +571,21 @@ body.is-paused .paused-flag { display: inline; }
   text-decoration: none;
   font-size: 1.25rem;
 }
-.hi-secondary {
-  display: flex;
-  gap: 18px;
-  margin: 4px 0 0;
+.hi-hire { margin-top: 8px; }
+.hi-hire-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+  margin-top: 10px;
 }
-.hi-secondary a, .hi-website {
+.hi-btn-secondary {
+  min-height: 52px;
+  background: transparent;
+  color: var(--beige);
+  border: 1px solid var(--line);
+  font-size: 1rem;
+}
+.hi-website {
   color: var(--beige);
 }
 .hi-website {

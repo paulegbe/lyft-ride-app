@@ -10,4 +10,5 @@ data/*.jsonl
 .env
 .env.*
 .wrangler/
+public/resume.pdf
 

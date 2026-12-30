@@ -74,6 +74,7 @@ try {
   const hi = await fetch(`${base}/hi`);
   const hiHtml = await hi.text();
   assert(hi.ok && hiHtml.includes("Book a shoot") && hiHtml.includes("Hire me"), "hi landing page");
+  assert(hiHtml.includes("Portfolio") && hiHtml.includes("Résumé") && hiHtml.includes("/resume.pdf"), "hi page shows portfolio, GitHub, and résumé");
   assert(!hiHtml.toLowerCase().includes("credit repair"), "hi page has no credit repair");
   assert(passengerHtml.includes("apple-mobile-web-app-capable"), "passenger is marked as a home-screen app");
   const manifest = await fetch(`${base}/manifest.webmanifest`);

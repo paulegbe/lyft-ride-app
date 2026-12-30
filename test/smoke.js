@@ -66,7 +66,9 @@ try {
   const driver = await fetch(`${base}/driver`);
   assert((await driver.text()).includes("I have a passenger"), "driver button");
   const passenger = await fetch(`${base}/passenger`);
-  assert((await passenger.text()).includes("liveFrame"), "passenger frame");
+  const passengerHtml = await passenger.text();
+  assert(passengerHtml.includes("liveFrame"), "passenger frame");
+  assert(passengerHtml.includes("triviaScreen"), "passenger trivia screen");
   const stage = await fetch(`${base}/stage`);
   assert((await stage.text()).includes("/driver"), "stage page");
 
@@ -126,7 +128,30 @@ try {
     assert(state.stepIndex === i, `tour advances to step ${i + 1}`);
   }
   state = await command("advance");
-  assert(state.phase === "qr", "last tour step opens the QR screen");
+  assert(state.phase === "trivia", "last tour step opens trivia");
+  assert(state.trivia?.count === 3, "trivia asks the configured number of questions");
+  assert(state.trivia?.beat === "question", "trivia starts on the question");
+  assert(state.trivia?.question, "trivia shows a question");
+  assert(state.trivia?.answer == null, "trivia hides the answer until the reveal");
+  const firstTrivia = state.trivia.n;
+  const triviaNs = [firstTrivia];
+
+  state = await command("pause");
+  assert(state.paused === true && state.phase === "trivia", "pause holds trivia");
+  state = await command("resume");
+  assert(state.paused === false && state.phase === "trivia", "resume continues trivia");
+
+  state = await command("advance");
+  assert(state.phase === "trivia" && state.trivia.index === 1, "next skips to the next trivia question");
+  triviaNs.push(state.trivia.n);
+  state = await command("advance");
+  assert(state.phase === "trivia" && state.trivia.index === 2, "trivia continues through the round");
+  triviaNs.push(state.trivia.n);
+  assert(new Set(triviaNs).size === triviaNs.length, "trivia does not repeat a question in one ride");
+  assert(triviaNs.every((n) => n !== 30 && n !== 63 && n !== 70), "excluded trivia questions stay out");
+
+  state = await command("advance");
+  assert(state.phase === "qr", "last trivia question opens the QR screen");
 
   state = await command("reset");
   state = await command("start");
@@ -156,6 +181,19 @@ try {
 
   state = await command("reset");
   assert(state.phase === "idle", "reset returns to idle");
+
+  state = await command("start");
+  state = await command("advance");
+  const lastStep = (state.steps || []).length - 1;
+  for (let i = 0; i < lastStep; i += 1) state = await command("advance");
+  state = await command("advance");
+  assert(state.phase === "trivia", "a later ride can enter trivia");
+  await wait((state.trivia?.questionMs || 8000) + 1200);
+  state = await (await fetch(`${base}/api/state`)).json();
+  assert(state.phase === "trivia" && state.trivia?.beat === "answer", "trivia reveals the answer after the countdown");
+  assert(state.trivia?.answer, "revealed trivia includes the answer");
+  state = await command("reset");
+  assert(state.phase === "idle", "reset leaves trivia and returns to idle");
 
   await checkHashedDriverKey();
 

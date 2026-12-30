@@ -1,5 +1,5 @@
 import { DurableObject } from "cloudflare:workers";
-import { loadConfig, siteOrigin } from "./config.js";
+import { loadConfig, loadTrivia, siteOrigin } from "./config.js";
 
 const encoder = new TextEncoder();
 
@@ -13,8 +13,35 @@ function defaultState() {
     phaseStartedAt: now,
     remainingMs: null,
     deadline: null,
+    triviaIndex: 0,
+    triviaBeat: null,
+    triviaQuestions: [],
     updatedAt: now,
   };
+}
+
+function triviaSettings(config = loadConfig()) {
+  const trivia = config.trivia || {};
+  return {
+    enabled: trivia.enabled !== false,
+    count: Math.max(1, Number(trivia.count) || 3),
+    questionMs: Math.max(1000, Number(trivia.questionMs) || 8000),
+    answerMs: Math.max(1000, Number(trivia.answerMs) || 4000),
+    recentAvoid: Math.max(0, Number(trivia.recentAvoid) || 24),
+    kicker: trivia.kicker || "Quick trivia while we ride",
+    line: trivia.line || "",
+  };
+}
+
+function shuffle(items) {
+  const copy = items.slice();
+  for (let i = copy.length - 1; i > 0; i -= 1) {
+    const bytes = new Uint32Array(1);
+    crypto.getRandomValues(bytes);
+    const j = bytes[0] % (i + 1);
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
 }
 
 function newSessionId() {
@@ -115,6 +142,7 @@ export class RideSession extends DurableObject {
       scrollBottomPauseMs: config.scrollBottomPauseMs,
       scrollPxPerSec: config.scrollPxPerSec,
       scrollSettleMs: config.scrollSettleMs,
+      trivia: this.publicTrivia(),
       qr: config.qr,
       idle: config.idle,
       siteOrigin: siteOrigin(config),
@@ -159,7 +187,49 @@ export class RideSession extends DurableObject {
     const config = loadConfig();
     if (this.state.phase === "opener") return config.openerMs || 9000;
     if (this.state.phase === "tour") return config.stepMaxMs || 90000;
+    if (this.state.phase === "trivia") {
+      const trivia = triviaSettings(config);
+      return this.state.triviaBeat === "answer" ? trivia.answerMs : trivia.questionMs;
+    }
     return null;
+  }
+
+  publicTrivia() {
+    if (this.state.phase !== "trivia") return null;
+    const settings = triviaSettings();
+    const questions = this.state.triviaQuestions || [];
+    const current = questions[this.state.triviaIndex] || null;
+    const revealed = this.state.triviaBeat === "answer";
+    return {
+      enabled: settings.enabled,
+      kicker: settings.kicker,
+      line: settings.line,
+      index: this.state.triviaIndex || 0,
+      count: questions.length,
+      beat: this.state.triviaBeat || "question",
+      questionMs: settings.questionMs,
+      answerMs: settings.answerMs,
+      n: current?.n || null,
+      question: current?.question || "",
+      answer: revealed ? current?.answer || "" : null,
+    };
+  }
+
+  async pickTriviaQuestions() {
+    const settings = triviaSettings();
+    const bank = loadTrivia().questions;
+    const recent = (await this.ctx.storage.get("recentTrivia")) || [];
+    const fresh = bank.filter((item) => !recent.includes(item.n));
+    const pool = fresh.length >= settings.count ? fresh : bank;
+    const picked = shuffle(pool).slice(0, Math.min(settings.count, pool.length));
+    const used = picked.map((item) => item.n);
+    const nextRecent = [...used, ...recent.filter((n) => !used.includes(n))].slice(0, settings.recentAvoid);
+    await this.ctx.storage.put("recentTrivia", nextRecent);
+    return picked.map((item) => ({
+      n: item.n,
+      question: item.question,
+      answer: item.answer,
+    }));
   }
 
   async clearTimer() {
@@ -170,7 +240,7 @@ export class RideSession extends DurableObject {
   async armTimer(ms) {
     await this.clearTimer();
     if (this.state.paused) return;
-    if (this.state.phase !== "opener" && this.state.phase !== "tour") return;
+    if (this.state.phase !== "opener" && this.state.phase !== "tour" && this.state.phase !== "trivia") return;
     const wait = Math.max(400, ms ?? this.durationForPhase() ?? 1000);
     this.state.deadline = Date.now() + wait;
     await this.ctx.storage.setAlarm(this.state.deadline);
@@ -186,6 +256,9 @@ export class RideSession extends DurableObject {
     this.state.phase = "opener";
     this.state.paused = false;
     this.state.stepIndex = 0;
+    this.state.triviaIndex = 0;
+    this.state.triviaBeat = null;
+    this.state.triviaQuestions = [];
     this.state.phaseStartedAt = now;
     this.state.remainingMs = null;
     await this.armTimer();
@@ -202,9 +275,54 @@ export class RideSession extends DurableObject {
     await this.touch();
   }
 
+  async enterTrivia() {
+    const settings = triviaSettings();
+    const questions = settings.enabled ? await this.pickTriviaQuestions() : [];
+    if (!questions.length) {
+      await this.enterQr();
+      return;
+    }
+    this.state.phase = "trivia";
+    this.state.paused = false;
+    this.state.triviaIndex = 0;
+    this.state.triviaBeat = "question";
+    this.state.triviaQuestions = questions;
+    this.state.phaseStartedAt = Date.now();
+    this.state.remainingMs = null;
+    await this.armTimer(settings.questionMs);
+    await this.touch();
+  }
+
+  async revealTriviaAnswer() {
+    const settings = triviaSettings();
+    this.state.triviaBeat = "answer";
+    this.state.paused = false;
+    this.state.phaseStartedAt = Date.now();
+    this.state.remainingMs = null;
+    await this.armTimer(settings.answerMs);
+    await this.touch();
+  }
+
+  async enterNextTriviaQuestion() {
+    const settings = triviaSettings();
+    const questions = this.state.triviaQuestions || [];
+    if (this.state.triviaIndex >= questions.length - 1) {
+      await this.enterQr();
+      return;
+    }
+    this.state.triviaIndex += 1;
+    this.state.triviaBeat = "question";
+    this.state.paused = false;
+    this.state.phaseStartedAt = Date.now();
+    this.state.remainingMs = null;
+    await this.armTimer(settings.questionMs);
+    await this.touch();
+  }
+
   async enterQr() {
     this.state.phase = "qr";
     this.state.paused = false;
+    this.state.triviaBeat = null;
     this.state.phaseStartedAt = Date.now();
     this.state.remainingMs = null;
     await this.clearTimer();
@@ -218,6 +336,9 @@ export class RideSession extends DurableObject {
     this.state.phase = "idle";
     this.state.paused = false;
     this.state.stepIndex = 0;
+    this.state.triviaIndex = 0;
+    this.state.triviaBeat = null;
+    this.state.triviaQuestions = [];
     this.state.session = null;
     this.state.phaseStartedAt = Date.now();
     this.state.remainingMs = null;
@@ -236,15 +357,23 @@ export class RideSession extends DurableObject {
     }
     if (this.state.phase === "tour") {
       if (this.state.stepIndex >= config.steps.length - 1) {
-        await this.enterQr();
+        await this.enterTrivia();
         return;
       }
       await this.enterTour(this.state.stepIndex + 1);
+      return;
+    }
+    if (this.state.phase === "trivia") {
+      if (source === "auto" && this.state.triviaBeat === "question") {
+        await this.revealTriviaAnswer();
+        return;
+      }
+      await this.enterNextTriviaQuestion();
     }
   }
 
   async pauseRide() {
-    if (this.state.phase !== "opener" && this.state.phase !== "tour") return;
+    if (this.state.phase !== "opener" && this.state.phase !== "tour" && this.state.phase !== "trivia") return;
     if (this.state.paused) return;
     this.state.paused = true;
     this.state.remainingMs = this.state.deadline
@@ -381,7 +510,7 @@ export class RideSession extends DurableObject {
 
   async alarm() {
     if (this.state.paused) return;
-    if (this.state.phase !== "opener" && this.state.phase !== "tour") return;
+    if (this.state.phase !== "opener" && this.state.phase !== "tour" && this.state.phase !== "trivia") return;
     if (this.state.deadline && Date.now() + 75 < this.state.deadline) {
       await this.ctx.storage.setAlarm(this.state.deadline);
       return;

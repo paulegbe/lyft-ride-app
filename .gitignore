@@ -1,6 +1,7 @@
 node_modules/
 data/*.json
 data/*.jsonl
+!data/trivia.json
 .DS_Store
 *.log
 .dev.vars

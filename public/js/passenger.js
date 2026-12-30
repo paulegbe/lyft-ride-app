@@ -4,6 +4,7 @@ const screens = {
   idle: document.getElementById("idleScreen"),
   opener: document.getElementById("openerScreen"),
   tour: document.getElementById("tourScreen"),
+  trivia: document.getElementById("triviaScreen"),
   qr: document.getElementById("qrScreen"),
 };
 const frame = document.getElementById("liveFrame");
@@ -17,7 +18,9 @@ let lastPath = "";
 let lastSession = "";
 let lastScans = 0;
 let openerTimer = null;
+let triviaTimer = null;
 let currentState = null;
+let stateReceivedAt = Date.now();
 let tourKey = "";
 let scrollRun = null;
 
@@ -191,6 +194,27 @@ function renderOpener(state) {
   document.getElementById("openerLine").textContent = item.line || "";
 }
 
+function triviaSecondsLeft(state) {
+  if (state.paused) return Math.max(0, Math.ceil((state.remainingMs || 0) / 1000));
+  const left = (state.remainingMs || 0) - (Date.now() - stateReceivedAt);
+  return Math.max(0, Math.ceil(left / 1000));
+}
+
+function renderTrivia(state) {
+  const trivia = state.trivia || {};
+  const revealed = trivia.beat === "answer";
+  document.getElementById("triviaKicker").textContent = trivia.kicker || "Quick trivia while we ride";
+  document.getElementById("triviaCount").textContent = `${(trivia.index || 0) + 1} of ${trivia.count || 0}`;
+  document.getElementById("triviaQuestion").textContent = trivia.question || "";
+  document.getElementById("triviaLine").textContent = revealed ? "The answer" : trivia.line || "";
+  document.getElementById("triviaTimer").hidden = revealed;
+  document.getElementById("triviaTimer").textContent = String(triviaSecondsLeft(state));
+  const answer = document.getElementById("triviaAnswer");
+  answer.hidden = !revealed;
+  answer.textContent = revealed ? trivia.answer || "" : "";
+  document.getElementById("triviaScreen").classList.toggle("revealed", revealed);
+}
+
 function renderProgress(state) {
   progress.innerHTML = (state.steps || [])
     .map((_, index) => `<i class="${index === state.stepIndex ? "on" : ""}"></i>`)
@@ -199,6 +223,7 @@ function renderProgress(state) {
 
 function render(state) {
   currentState = state;
+  stateReceivedAt = Date.now();
   document.body.classList.toggle("is-paused", Boolean(state.paused));
 
   if (state.idle) {
@@ -212,7 +237,11 @@ function render(state) {
     document.getElementById("qrSub").textContent = state.qr.sub || "";
   }
 
-  show(state.phase === "idle" || state.phase === "opener" || state.phase === "tour" || state.phase === "qr" ? state.phase : "idle");
+  show(
+    state.phase === "idle" || state.phase === "opener" || state.phase === "tour" || state.phase === "trivia" || state.phase === "qr"
+      ? state.phase
+      : "idle",
+  );
 
   if (state.phase === "opener") {
     renderOpener(state);
@@ -226,6 +255,18 @@ function render(state) {
   } else if (openerTimer) {
     clearInterval(openerTimer);
     openerTimer = null;
+  }
+
+  if (state.phase === "trivia") {
+    renderTrivia(state);
+    if (!triviaTimer) {
+      triviaTimer = setInterval(() => {
+        if (currentState?.phase === "trivia") renderTrivia(currentState);
+      }, 200);
+    }
+  } else if (triviaTimer) {
+    clearInterval(triviaTimer);
+    triviaTimer = null;
   }
 
   if (state.phase === "tour" && state.step) {

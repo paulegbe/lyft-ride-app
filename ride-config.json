@@ -77,6 +77,15 @@
       "caption": "Samples ready to ship. Made to order."
     }
   ],
+  "trivia": {
+    "enabled": true,
+    "count": 3,
+    "questionMs": 8000,
+    "answerMs": 4000,
+    "recentAvoid": 24,
+    "kicker": "Quick trivia while we ride",
+    "line": "Guess out loud if you like. The answer comes up in a moment."
+  },
   "qr": {
     "kicker": "Take it with you",
     "line": "Scan to open akamapaul.com on your phone.",

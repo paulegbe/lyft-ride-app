@@ -1,0 +1,530 @@
+{
+  "source": {
+    "title": "Can You Score 30/100 on This General Knowledge Quiz? 100 Trivia Quiz Questions",
+    "channel": "Wisdom Time",
+    "url": "https://youtu.be/iJPfPwiu5wo",
+    "credit": "Questions and answers from Wisdom Time's general knowledge quiz, using the answers shown in the video.",
+    "excluded": [
+      {
+        "n": 30,
+        "reason": "Wrong or misleading: most crowded city depends on the measure."
+      },
+      {
+        "n": 63,
+        "reason": "Wrong or misleading: snails generally move more slowly than sloths."
+      },
+      {
+        "n": 70,
+        "reason": "Wrong or misleading: leeches do not have 32 separate brains."
+      }
+    ]
+  },
+  "questions": [
+    {
+      "n": 1,
+      "question": "Which country is the largest in the world?",
+      "answer": "Russia"
+    },
+    {
+      "n": 2,
+      "question": "What is the smallest country in the world?",
+      "answer": "Vatican City"
+    },
+    {
+      "n": 3,
+      "question": "What is the tallest mountain in the world?",
+      "answer": "Mount Everest",
+      "note": "Mount Everest is the highest mountain above sea level; Mauna Kea is taller when measured from its base."
+    },
+    {
+      "n": 4,
+      "question": "Which is the largest ocean in the world?",
+      "answer": "Pacific Ocean"
+    },
+    {
+      "n": 5,
+      "question": "What is the longest river in the world?",
+      "answer": "Nile River",
+      "note": "Disputed: which river is longer, the Nile or the Amazon, varies depending on the measurement."
+    },
+    {
+      "n": 6,
+      "question": "What is the largest desert in the world?",
+      "answer": "Antarctic Desert"
+    },
+    {
+      "n": 7,
+      "question": "What is the largest island in the world?",
+      "answer": "Greenland"
+    },
+    {
+      "n": 8,
+      "question": "What is the largest continent in the world?",
+      "answer": "Asia"
+    },
+    {
+      "n": 9,
+      "question": "What is the coldest place in the world?",
+      "answer": "Antarctica"
+    },
+    {
+      "n": 10,
+      "question": "What is the hottest place in the world?",
+      "answer": "Death Valley",
+      "note": "Depends on the measurement; Death Valley commonly cites the record for highest air temperature, while other places can rank higher by land-surface temperature."
+    },
+    {
+      "n": 11,
+      "question": "What is the most populous country in the world?",
+      "answer": "India"
+    },
+    {
+      "n": 12,
+      "question": "How many countries are there in the world?",
+      "answer": "195",
+      "note": "Depends on which entities are recognized as countries; 195 commonly counts 193 UN member states plus two UN observer states."
+    },
+    {
+      "n": 13,
+      "question": "How many continents are there in the world?",
+      "answer": "7",
+      "note": "The number of continents varies by convention; seven is the commonly taught model in many countries."
+    },
+    {
+      "n": 14,
+      "question": "Which country is also a continent?",
+      "answer": "Australia"
+    },
+    {
+      "n": 15,
+      "question": "How long does sunlight take to reach Earth?",
+      "answer": "8 minutes",
+      "note": "Rounded: sunlight takes about 8 minutes and 20 seconds to reach Earth."
+    },
+    {
+      "n": 16,
+      "question": "Which country has the most natural lakes?",
+      "answer": "Canada"
+    },
+    {
+      "n": 17,
+      "question": "What is the world's largest hot desert?",
+      "answer": "Sahara Desert"
+    },
+    {
+      "n": 18,
+      "question": "On which continent is the Sahara Desert located?",
+      "answer": "Africa"
+    },
+    {
+      "n": 19,
+      "question": "What is the tallest waterfall in the world?",
+      "answer": "Angel Falls"
+    },
+    {
+      "n": 20,
+      "question": "How many countries make up the UK?",
+      "answer": "4"
+    },
+    {
+      "n": 21,
+      "question": "Which country invented chess?",
+      "answer": "India"
+    },
+    {
+      "n": 22,
+      "question": "Which country gifted the Statue of Liberty?",
+      "answer": "France"
+    },
+    {
+      "n": 23,
+      "question": "What is the largest country in South America?",
+      "answer": "Brazil"
+    },
+    {
+      "n": 24,
+      "question": "Which country has the most forests?",
+      "answer": "Russia"
+    },
+    {
+      "n": 25,
+      "question": "How many countries are in Africa?",
+      "answer": "54"
+    },
+    {
+      "n": 26,
+      "question": "Where is the Bermuda Triangle located?",
+      "answer": "Atlantic Ocean"
+    },
+    {
+      "n": 27,
+      "question": "Which country has the most time zones?",
+      "answer": "France"
+    },
+    {
+      "n": 28,
+      "question": "Which planet is closest to Earth?",
+      "answer": "Mercury",
+      "note": "Mercury is closest to Earth on average over time; Venus is usually closer at its nearest approach."
+    },
+    {
+      "n": 29,
+      "question": "What is the most religiously diverse country in the world?",
+      "answer": "Singapore",
+      "note": "Depends on the index and year used to measure religious diversity."
+    },
+    {
+      "n": 31,
+      "question": "What is the capital of Germany?",
+      "answer": "Berlin"
+    },
+    {
+      "n": 32,
+      "question": "What is the capital of Australia?",
+      "answer": "Canberra"
+    },
+    {
+      "n": 33,
+      "question": "What is the capital of Canada?",
+      "answer": "Ottawa"
+    },
+    {
+      "n": 34,
+      "question": "What is the capital of Russia?",
+      "answer": "Moscow"
+    },
+    {
+      "n": 35,
+      "question": "What is the capital of Brazil?",
+      "answer": "Brasilia"
+    },
+    {
+      "n": 36,
+      "question": "What is the capital of Italy?",
+      "answer": "Rome"
+    },
+    {
+      "n": 37,
+      "question": "What is the capital of France?",
+      "answer": "Paris"
+    },
+    {
+      "n": 38,
+      "question": "What is the capital of Japan?",
+      "answer": "Tokyo"
+    },
+    {
+      "n": 39,
+      "question": "What is the capital of India?",
+      "answer": "New Delhi"
+    },
+    {
+      "n": 40,
+      "question": "What is the capital of China?",
+      "answer": "Beijing"
+    },
+    {
+      "n": 41,
+      "question": "What is the official language of Brazil?",
+      "answer": "Portuguese"
+    },
+    {
+      "n": 42,
+      "question": "What is the official language of China?",
+      "answer": "Mandarin"
+    },
+    {
+      "n": 43,
+      "question": "What is the official language of India?",
+      "answer": "Hindi",
+      "note": "Simplified: India has no single official national language. Hindi and English are official languages of the Union government."
+    },
+    {
+      "n": 44,
+      "question": "What is the official language of Argentina?",
+      "answer": "Spanish"
+    },
+    {
+      "n": 45,
+      "question": "What is the official language of Australia?",
+      "answer": "English",
+      "note": "Australia has no officially declared national language; English is its de facto national language."
+    },
+    {
+      "n": 46,
+      "question": "What is the currency of Italy?",
+      "answer": "Euro"
+    },
+    {
+      "n": 47,
+      "question": "What is the currency of Russia?",
+      "answer": "Ruble"
+    },
+    {
+      "n": 48,
+      "question": "What is the currency of South Africa?",
+      "answer": "Rand"
+    },
+    {
+      "n": 49,
+      "question": "What is the currency of the United Kingdom?",
+      "answer": "Pound"
+    },
+    {
+      "n": 50,
+      "question": "What is the currency of Sweden?",
+      "answer": "Krona"
+    },
+    {
+      "n": 51,
+      "question": "Where is the Taj Mahal located?",
+      "answer": "India"
+    },
+    {
+      "n": 52,
+      "question": "Where is the Eiffel Tower located?",
+      "answer": "France"
+    },
+    {
+      "n": 53,
+      "question": "In which country is the Colosseum located?",
+      "answer": "Italy"
+    },
+    {
+      "n": 54,
+      "question": "Where can you visit the Great Wall?",
+      "answer": "China"
+    },
+    {
+      "n": 55,
+      "question": "Where is Machu Picchu located?",
+      "answer": "Peru"
+    },
+    {
+      "n": 56,
+      "question": "Which country is famous for pizza?",
+      "answer": "Italy"
+    },
+    {
+      "n": 57,
+      "question": "Biryani is a popular dish from which country?",
+      "answer": "India",
+      "note": "Simplified: biryani developed across South Asia and is also strongly associated with Pakistan."
+    },
+    {
+      "n": 58,
+      "question": "Hamburgers come from which country?",
+      "answer": "Germany",
+      "note": "The origin of the hamburger is disputed; several countries, including Germany and the United States, are associated with its development."
+    },
+    {
+      "n": 59,
+      "question": "Ice cream was first made in which country?",
+      "answer": "China",
+      "note": "The origin of ice cream is disputed; early frozen desserts are attributed to China and other regions."
+    },
+    {
+      "n": 60,
+      "question": "Baklava is originally from which country?",
+      "answer": "Turkey",
+      "note": "The origin of baklava is disputed among several countries and regions."
+    },
+    {
+      "n": 61,
+      "question": "What is the largest animal?",
+      "answer": "Blue Whale"
+    },
+    {
+      "n": 62,
+      "question": "What is the fastest land animal?",
+      "answer": "Cheetah"
+    },
+    {
+      "n": 64,
+      "question": "Which bird can fly backward?",
+      "answer": "Hummingbird"
+    },
+    {
+      "n": 65,
+      "question": "Which animal can make its own light?",
+      "answer": "Firefly"
+    },
+    {
+      "n": 66,
+      "question": "Which animal can survive the longest without water?",
+      "answer": "Kangaroo Rat",
+      "note": "Depends on conditions; other animals, including camels offered as an option, can also survive long periods without drinking water."
+    },
+    {
+      "n": 67,
+      "question": "What kind of animal is a penguin?",
+      "answer": "Bird"
+    },
+    {
+      "n": 68,
+      "question": "Which animal has the longest neck?",
+      "answer": "Giraffe"
+    },
+    {
+      "n": 69,
+      "question": "Which animal has the strongest bite?",
+      "answer": "Crocodile",
+      "note": "Depends on the measurement; crocodiles are commonly cited as having the strongest bite among living animals."
+    },
+    {
+      "n": 71,
+      "question": "How many bones are there in the human body?",
+      "answer": "206",
+      "note": "Typical adult count; newborn babies have more bones."
+    },
+    {
+      "n": 72,
+      "question": "How many teeth do humans have?",
+      "answer": "32",
+      "note": "Adult count including wisdom teeth; children typically have 20 primary teeth."
+    },
+    {
+      "n": 73,
+      "question": "Which organ controls blood flow?",
+      "answer": "Heart",
+      "note": "Simplified: the heart pumps blood, while other systems also help regulate blood flow."
+    },
+    {
+      "n": 74,
+      "question": "What is the main organ for breathing?",
+      "answer": "Lungs"
+    },
+    {
+      "n": 75,
+      "question": "How many main blood groups are there?",
+      "answer": "four"
+    },
+    {
+      "n": 76,
+      "question": "How much water should an adult drink daily?",
+      "answer": "2 liters",
+      "note": "Water needs vary by person, climate, and activity; 2 liters is a general estimate."
+    },
+    {
+      "n": 77,
+      "question": "Which organ can regrow itself?",
+      "answer": "Liver"
+    },
+    {
+      "n": 78,
+      "question": "Which cells in the blood carry oxygen?",
+      "answer": "Red blood cells"
+    },
+    {
+      "n": 79,
+      "question": "What is the longest bone in the body?",
+      "answer": "Femur"
+    },
+    {
+      "n": 80,
+      "question": "What does IQ stand for?",
+      "answer": "Intelligence Quotient"
+    },
+    {
+      "n": 81,
+      "question": "What is a three-sided shape called?",
+      "answer": "Triangle"
+    },
+    {
+      "n": 82,
+      "question": "What is a six-sided shape called?",
+      "answer": "Hexagon"
+    },
+    {
+      "n": 83,
+      "question": "How many faces does a cube have?",
+      "answer": "6"
+    },
+    {
+      "n": 84,
+      "question": "How many feet are in one meter?",
+      "answer": "3.28"
+    },
+    {
+      "n": 85,
+      "question": "How many centimeters are in one meter?",
+      "answer": "100"
+    },
+    {
+      "n": 86,
+      "question": "How many years are in a century?",
+      "answer": "100"
+    },
+    {
+      "n": 87,
+      "question": "How many minutes are in 2 hours?",
+      "answer": "120"
+    },
+    {
+      "n": 88,
+      "question": "How many zeros are in one billion?",
+      "answer": "9",
+      "note": "Nine zeros applies to the short-scale billion used in modern English; the historical long-scale billion has 12 zeros."
+    },
+    {
+      "n": 89,
+      "question": "How many days does February have in a leap year?",
+      "answer": "29"
+    },
+    {
+      "n": 90,
+      "question": "How many days are in the month of December?",
+      "answer": "31"
+    },
+    {
+      "n": 91,
+      "question": "What is 12 + 12 + 12?",
+      "answer": "36"
+    },
+    {
+      "n": 92,
+      "question": "What is 15 + 30?",
+      "answer": "45"
+    },
+    {
+      "n": 93,
+      "question": "What is 120 - 50?",
+      "answer": "70"
+    },
+    {
+      "n": 94,
+      "question": "What is 90 - 34?",
+      "answer": "56"
+    },
+    {
+      "n": 95,
+      "question": "What is 144 ÷ 12?",
+      "answer": "12"
+    },
+    {
+      "n": 96,
+      "question": "What is 81 ÷ 9?",
+      "answer": "9"
+    },
+    {
+      "n": 97,
+      "question": "What is 48 ÷ 6?",
+      "answer": "8"
+    },
+    {
+      "n": 98,
+      "question": "What is 7 × 11?",
+      "answer": "77"
+    },
+    {
+      "n": 99,
+      "question": "What is 4 × 8?",
+      "answer": "32"
+    },
+    {
+      "n": 100,
+      "question": "What is half of 67?",
+      "answer": "33.5"
+    }
+  ]
+}

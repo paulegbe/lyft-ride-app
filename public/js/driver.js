@@ -30,6 +30,15 @@ function describe(state) {
       detail: `Tour ${n} of ${state.stepCount} · akamapaul.com${step?.path || "/"}`,
     };
   }
+  if (state.phase === "trivia") {
+    const trivia = state.trivia || {};
+    const n = (trivia.index || 0) + 1;
+    const beat = trivia.beat === "answer" ? "answer" : "question";
+    return {
+      title: state.paused ? `Trivia · paused` : "Trivia",
+      detail: `Question ${n} of ${trivia.count || 0} · ${beat}${trivia.question ? ` · ${trivia.question}` : ""}`,
+    };
+  }
   return {
     title: "QR",
     detail: "The passenger screen is showing the scan code.",

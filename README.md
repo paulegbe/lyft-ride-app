@@ -26,7 +26,7 @@ Then open:
 
 On a phone and tablet, use the computer’s LAN address instead of `127.0.0.1`, for example `http://192.168.1.20:8787/driver`. Both devices need to reach that same Worker. `npx wrangler dev --ip 0.0.0.0` listens on the LAN.
 
-To try the driver key locally, copy `.dev.vars.example` to `.dev.vars` and set `DRIVER_KEY`. Do not commit `.dev.vars`.
+To try the driver key locally, copy `.dev.vars.example` to `.dev.vars` and set `DRIVER_KEY`, or set `DRIVER_KEY_SHA256` to the lowercase hex SHA-256 of that key. Do not commit `.dev.vars`.
 
 ```bash
 npm test
@@ -112,11 +112,13 @@ Paul chose Cloudflare as the host. The Worker name is `lyft-ride-app`, on the ac
 npx wrangler login
 ```
 
-2. Set the driver key as a Worker secret. Wrangler will prompt for the value. Do not put the key in git, `wrangler.jsonc`, or a chat log.
+2. Set the driver secret. Prefer `DRIVER_KEY_SHA256`: the lowercase hex SHA-256 of the UTF-8 driver key. Wrangler will prompt for the value. Do not put the key or its hash in git, `wrangler.jsonc`, or a chat log.
 
 ```bash
-npx wrangler secret put DRIVER_KEY
+npx wrangler secret put DRIVER_KEY_SHA256
 ```
+
+If only the plaintext key is available, `DRIVER_KEY` still works. When `DRIVER_KEY_SHA256` is set, the Worker checks that hash and ignores `DRIVER_KEY`.
 
 3. Deploy. The first deploy also creates the SQLite Durable Object class from the `v1` migration in `wrangler.jsonc`. There is no separate D1 database to create.
 
@@ -137,7 +139,7 @@ npx wrangler secret list
 npx wrangler deployments list
 ```
 
-To rotate the driver key, run `npx wrangler secret put DRIVER_KEY` again, then reopen the driver page with the new `?key=` value.
+To rotate the driver key, put the new `DRIVER_KEY_SHA256` (or `DRIVER_KEY`) secret again, then reopen the driver page with the new `?key=` value.
 
 ## Deploy for a real tablet
 
@@ -145,7 +147,7 @@ A workable car setup:
 
 1. Host this Worker on Cloudflare so the passenger phone can open the QR from cellular data.
 2. Keep `PUBLIC_BASE_URL` at `https://ride.akamapaul.com`.
-3. Set `DRIVER_KEY` as a Worker secret, and open the driver page as `/driver?key=...`. Without that key, anyone who finds the URL could start or reset a ride.
+3. Set `DRIVER_KEY_SHA256` (or `DRIVER_KEY`) as a Worker secret, and open the driver page as `/driver?key=...`. Without that key, anyone who finds the URL could start or reset a ride.
 4. Put the tablet in a kiosk browser, locked to `/passenger`, landscape, screen always on. Fully Kiosk Browser on Android is a practical choice for a cheap tablet.
 5. Keep the phone on `/driver`.
 

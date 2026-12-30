@@ -1,4 +1,5 @@
 import { spawn } from "node:child_process";
+import crypto from "node:crypto";
 import fs from "node:fs";
 import os from "node:os";
 import path from "node:path";
@@ -138,6 +139,8 @@ try {
   state = await command("reset");
   assert(state.phase === "idle", "reset returns to idle");
 
+  await checkHashedDriverKey();
+
   console.log("smoke ok");
 } catch (error) {
   console.error(output);
@@ -146,4 +149,90 @@ try {
 } finally {
   child.kill("SIGTERM");
   fs.rmSync(persist, { recursive: true, force: true });
+}
+
+async function checkHashedDriverKey() {
+  const hashPort = 8793;
+  const hashBase = `http://127.0.0.1:${hashPort}`;
+  const driverKey = "smoke-hash-driver-key";
+  const driverKeySha256 = crypto.createHash("sha256").update(driverKey, "utf8").digest("hex");
+  const hashPersist = fs.mkdtempSync(path.join(os.tmpdir(), "lyft-ride-hash-"));
+  const envFile = path.join(hashPersist, "hash.dev.vars");
+  fs.writeFileSync(envFile, `DRIVER_KEY_SHA256=${driverKeySha256}\n`);
+
+  const hashChild = spawn(
+    wranglerBin,
+    ["dev", "--local", "--ip", "127.0.0.1", "--port", String(hashPort), "--persist-to", hashPersist, "--env-file", envFile],
+    {
+      cwd: repo,
+      env: { ...process.env, WRANGLER_SEND_METRICS: "false" },
+      stdio: ["ignore", "pipe", "pipe"],
+    },
+  );
+
+  let hashOutput = "";
+  hashChild.stdout.on("data", (chunk) => {
+    hashOutput += chunk.toString();
+  });
+  hashChild.stderr.on("data", (chunk) => {
+    hashOutput += chunk.toString();
+  });
+
+  try {
+    for (let i = 0; i < 80; i += 1) {
+      try {
+        const res = await fetch(`${hashBase}/api/health`);
+        if (res.ok) break;
+      } catch {
+        // still starting
+      }
+      if (i === 79) throw new Error("Hashed-key server did not start");
+      await wait(250);
+    }
+
+    const denied = await fetch(`${hashBase}/api/command`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ action: "start" }),
+    });
+    assert(denied.status === 401, "hash secret rejects a missing driver key");
+
+    const wrong = await fetch(`${hashBase}/api/command`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-driver-key": "wrong-key" },
+      body: JSON.stringify({ action: "start" }),
+    });
+    assert(wrong.status === 401, "hash secret rejects a wrong driver key");
+
+    const scansDenied = await fetch(`${hashBase}/api/scans`);
+    assert(scansDenied.status === 401, "hash secret protects scan stats");
+
+    const started = await fetch(`${hashBase}/api/command`, {
+      method: "POST",
+      headers: { "content-type": "application/json", "x-driver-key": driverKey },
+      body: JSON.stringify({ action: "start" }),
+    });
+    const startedState = await started.json();
+    assert(started.ok, "hash secret accepts the matching driver key");
+    assert(startedState.phase === "opener", "hashed key can start a ride");
+    assert(startedState.driverKeyRequired === true, "hashed key marks driver control as required");
+
+    const scansAllowed = await fetch(`${hashBase}/api/scans`, {
+      headers: { "x-driver-key": driverKey },
+    });
+    assert(scansAllowed.ok, "hash secret allows scan stats with the matching key");
+
+    const queryStart = await fetch(`${hashBase}/api/command?key=${encodeURIComponent(driverKey)}`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ action: "reset" }),
+    });
+    assert(queryStart.ok, "hash secret accepts the driver key from the query string");
+  } catch (error) {
+    console.error(hashOutput);
+    throw error;
+  } finally {
+    hashChild.kill("SIGTERM");
+    fs.rmSync(hashPersist, { recursive: true, force: true });
+  }
 }

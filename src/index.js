@@ -43,10 +43,30 @@ async function keysMatch(provided, expected) {
   return crypto.subtle.timingSafeEqual(left, right);
 }
 
+function hexToBytes(hex) {
+  const normalized = String(hex || "").trim().toLowerCase();
+  if (!/^[0-9a-f]{64}$/.test(normalized)) return null;
+  const bytes = new Uint8Array(32);
+  for (let i = 0; i < 32; i += 1) {
+    bytes[i] = Number.parseInt(normalized.slice(i * 2, i * 2 + 2), 16);
+  }
+  return bytes;
+}
+
+async function hashMatches(provided, expectedHex) {
+  const expected = hexToBytes(expectedHex);
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(provided || "")));
+  if (!expected) return false;
+  return crypto.subtle.timingSafeEqual(digest, expected);
+}
+
 async function driverAuthorized(request, url, env) {
-  if (!env.DRIVER_KEY) return true;
   const header = request.headers.get("x-driver-key") || "";
   const query = url.searchParams.get("key") || "";
+  if (env.DRIVER_KEY_SHA256) {
+    return (await hashMatches(header, env.DRIVER_KEY_SHA256)) || (await hashMatches(query, env.DRIVER_KEY_SHA256));
+  }
+  if (!env.DRIVER_KEY) return true;
   return (await keysMatch(header, env.DRIVER_KEY)) || (await keysMatch(query, env.DRIVER_KEY));
 }
 

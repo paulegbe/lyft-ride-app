@@ -123,7 +123,7 @@ export class RideSession extends DurableObject {
       scansThisRide: this.scansForSession(this.state.session?.id),
       scansTotal: this.scanTotal(),
       recentScans: scans,
-      driverKeyRequired: Boolean(this.env.DRIVER_KEY),
+      driverKeyRequired: Boolean(this.env.DRIVER_KEY_SHA256 || this.env.DRIVER_KEY),
       serverNow: Date.now(),
       updatedAt: this.state.updatedAt,
     };
